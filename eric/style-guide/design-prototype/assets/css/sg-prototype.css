@@ -1,0 +1,182 @@
+/* ==========================================================================
+   design.canada.ca prototype: Style Guide and pattern page enhancements
+   Builds on GCWeb (Canada.ca theme). Colours are GCWeb's own values.
+   ========================================================================== */
+
+:root {
+  --sg-ink: #333;
+  --sg-navy: #26374a;
+  --sg-link: #284162;
+  --sg-red: #af3c43;
+  --sg-border: #ccc;
+  --sg-well: #f5f5f5;
+  --sg-blue-tint: #e8f2f8;
+  --sg-blue-ink: #1c578a;
+  --sg-green: #278400;
+  --sg-green-ink: #1e6600;
+  --sg-danger: #d3080c;
+  --sg-danger-ink: #b0060a;
+  --sg-focus: #0535d2;
+}
+
+/* ---------- Status badges and "What changed" ---------- */
+.sg-status { display: flex; flex-wrap: wrap; gap: .5em 1em; align-items: center; margin: 0 0 1em; font-size: .9em; }
+.sg-badge { display: inline-block; padding: .15em .65em; border-radius: 3px; font-weight: 700; line-height: 1.5; }
+.sg-badge-mandatory { background: var(--sg-navy); color: #fff; }
+.sg-badge-recommended { background: #2572b4; color: #fff; }
+.sg-badge-stable { background: var(--sg-green); color: #fff; }
+.sg-badge-experimental { background: #ffe4c4; color: #6b3500; border: 1px solid #e0a060; }
+.sg-badge-deprecated { background: #eaebed; color: #333; border: 1px solid #999; text-decoration: line-through; }
+.sg-badge-pattern { background: #eaebed; color: #333; border: 1px solid #999; }
+.sg-status-date, .sg-status-note { color: #555; }
+.sg-changes { margin: 0 0 1.5em; max-width: 52em; }
+.sg-changes-list { margin-top: .5em; }
+.sg-changes-list li { margin-bottom: .4em; }
+
+/* ---------- Layout: sticky side menu ---------- */
+.sg-sidenav { font-size: .9em; margin-bottom: 1.5em; }
+.sg-sidenav-list, .sg-sidenav-sub { list-style: none; padding: 0; margin: 0; }
+.sg-sidenav-list { border-left: 1px solid var(--sg-border); }
+.sg-sidenav-list > li > a { display: block; padding: .3em 0 .3em .8em; }
+.sg-sidenav-sub { padding-left: .8em; }
+.sg-sidenav-sub a { display: block; padding: .2em 0 .2em .8em; font-size: .95em; }
+.sg-sidenav a.sg-current {
+  font-weight: 700; color: var(--sg-ink); text-decoration: none;
+  border-left: 4px solid var(--sg-navy); margin-left: -1px; padding-left: calc(.8em - 3px);
+  background: var(--sg-well);
+}
+.sg-sidenav-sub a.sg-current { margin-left: 0; }
+/* Sub-items are collapsed except for the chapter you're reading */
+.js-sg .sg-sidenav-sub { display: none; }
+.js-sg .sg-sidenav-list > li.sg-open > .sg-sidenav-sub { display: block; }
+.sg-sidenav-tool { margin-top: 1em; }
+.sg-sidenav-tool a { display: inline-block; border: 1px solid var(--sg-navy); padding: .4em .7em; text-decoration: none; }
+
+@media (min-width: 992px) {
+  /* Columns stretch to the full height of the guide so the menu can stay in view */
+  .sg-layout { display: flex; }
+  .sg-layout > [class*="col-"] { float: none; }
+  .sg-sidenav { position: sticky; top: 1em; max-height: calc(100vh - 2em); overflow-y: auto; padding-right: .5em; }
+  /* The side menu replaces the long "On this page" list on large screens */
+  .sg-layout #toc { display: none; }
+}
+@media (max-width: 991px) {
+  .sg-sidenav-col { display: none; }
+}
+
+/* ---------- Find guidance panel ---------- */
+.sg-find { background: var(--sg-well); border: 1px solid #e3e3e3; padding: 1em 1.25em; margin-bottom: 1.5em; }
+.sg-hint { font-size: .85em; color: #555; margin: 0 0 .4em; }
+.sg-find label, .sg-find legend { font-weight: 700; }
+.sg-tag-filter { border: 0; padding: 0; margin: 1em 0 0; }
+.sg-tag-filter legend { border: 0; font-size: 1em; margin: 0 0 .2em; width: 100%; float: none; display: block; padding: 0; }
+.sg-tag-buttons { margin: 0; }
+.sg-tag-buttons > li { padding: 0 .4em .5em 0; }
+.sg-tag-btn {
+  border: 1px solid #888; background: #fff; color: var(--sg-ink); border-radius: 1.2em;
+  padding: .3em .85em; font-size: .9em; min-height: 2.4em; line-height: 1.3;
+}
+.sg-tag-btn:hover { border-color: var(--sg-navy); text-decoration: underline; }
+.sg-tag-btn[aria-pressed="true"] { background: var(--sg-navy); border-color: var(--sg-navy); color: #fff; }
+.sg-tag-btn[aria-pressed="true"]::before { content: "\2713\00a0"; }
+.sg-tag-btn[disabled] { opacity: .55; cursor: not-allowed; text-decoration: none; }
+.sg-tag-count { color: #555; font-size: .85em; }
+.sg-tag-btn.sg-tag-empty { border-style: dashed; color: #595959; }
+.sg-tag-btn[aria-pressed="true"] .sg-tag-count { color: #dfe6ee; }
+.sg-find-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5em 1em; margin-top: .75em; }
+.sg-find-status { margin: 0; font-weight: 700; }
+.sg-view { display: inline-flex; }
+.sg-view-btn { border: 1px solid var(--sg-navy); background: #fff; color: var(--sg-navy); padding: .35em .9em; font-size: .9em; }
+.sg-view-btn + .sg-view-btn { border-left: 0; }
+.sg-view-btn[aria-pressed="true"] { background: var(--sg-navy); color: #fff; }
+
+/* ---------- Rule metadata ---------- */
+.sg-rule-meta { margin: .25em 0 1em; }
+.sg-rule-idline { margin: 0 0 .35em; font-size: .85em; display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
+.sg-rule-id { font-family: Menlo, Consolas, monospace; background: #eaebed; padding: .1em .5em; border-radius: 3px; color: #333; }
+.sg-updated { background: #fff3cd; color: #6b4a00; border: 1px solid #e5c56a; padding: 0 .5em; border-radius: 3px; text-decoration: none; }
+.sg-updated:hover, .sg-updated:focus { text-decoration: underline; color: #4d3500; }
+.sg-tags { margin: 0 0 .35em; }
+.sg-tags > li { padding: 0 .35em .35em 0; }
+.sg-tag {
+  display: inline-block; font-size: .8em; color: var(--sg-blue-ink); background: var(--sg-blue-tint);
+  border: 1px solid #b6d4e7; padding: .05em .65em; border-radius: 1em; text-decoration: none;
+}
+.sg-tag:hover, .sg-tag:focus { text-decoration: underline; color: #0b3d66; }
+.sg-summary { font-weight: 700; margin: 0 0 .4em; max-width: 50em; }
+.sg-summary-label { font-weight: 400; color: #555; }
+.sg-rule-tools { display: flex; flex-wrap: wrap; gap: .4em 1em; align-items: center; font-size: .85em; }
+.sg-related-label { color: #555; }
+.sg-fr-none { color: #555; }
+.sg-copy.sg-copied { border-color: var(--sg-green); color: var(--sg-green-ink); }
+
+/* Rule you jumped to */
+.sg-rule:target > h3, .sg-rule:target > h4 { background: #fff3cd; }
+
+/* ---------- Write / Instead of pairs ---------- */
+.sg-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75em; margin: 0 0 1em; max-width: 52em; }
+@media (max-width: 767px) { .sg-pair { grid-template-columns: minmax(0, 1fr); } }
+.sg-pair > div { border: 1px solid; padding: .6em .85em; }
+.sg-pair p { margin: 0; }
+.sg-pair-write { border-color: var(--sg-green); }
+.sg-pair-instead { border-color: var(--sg-danger); }
+.sg-pair-label { font-size: .85em; font-weight: 700; margin-bottom: .2em !important; }
+.sg-pair-write .sg-pair-label { color: var(--sg-green-ink); }
+.sg-pair-instead .sg-pair-label { color: var(--sg-danger-ink); }
+
+/* ---------- Quick reference view ---------- */
+/* Show rule headings, IDs, tags and summaries; hide the full guidance unless expanded */
+.sg-quick .sg-chapter > :not(h2):not(.sg-rule) { display: none; }
+.sg-quick .sg-rule:not(.sg-expanded) > :not(:first-child):not(.sg-rule-meta):not(.sg-rule):not(section) { display: none; }
+.sg-quick .sg-rule:not(.sg-expanded) > section:not(.sg-rule) > :not(.sg-rule):not(section) { display: none; }
+.sg-quick .sg-rule { border-top: 1px solid #e3e3e3; padding-top: .5em; }
+.sg-quick #toc1, .sg-quick #toc2, .sg-quick #toc3, .sg-quick #toc4, .sg-quick #toc12, .sg-quick #toc13 { display: none; }
+
+/* ---------- Search and filter results ---------- */
+.sg-results-list > li { border-top: 1px solid var(--sg-border); padding: 1em 0; }
+.sg-results-list h3 { margin: 0 0 .3em; font-size: 1.15em; }
+.sg-snippet { color: #444; font-size: .9em; margin: .3em 0; }
+.sg-results details { margin-top: .5em; }
+.sg-results details > summary { color: var(--sg-link); }
+.sg-results .sg-result-body { border-left: 3px solid #e3e3e3; padding-left: 1em; margin-top: .5em; }
+mark.sg-hit { background: #ffeb99; color: #333; padding: 0 .1em; }
+
+/* ---------- Live example and code (pattern pages) ---------- */
+.sg-example { border: 1px solid var(--sg-border); margin: 0 0 1.5em; }
+.sg-example-bar { display: flex; flex-wrap: wrap; align-items: stretch; background: var(--sg-well); border-bottom: 1px solid var(--sg-border); }
+.sg-example-tab { border: 0; border-bottom: 3px solid transparent; background: transparent; padding: .6em 1.1em; color: var(--sg-ink); }
+.sg-example-tab[aria-selected="true"] { background: #fff; border-bottom-color: var(--sg-navy); font-weight: 700; }
+.sg-example-tabs { display: flex; }
+.sg-example-bar .sg-copy-code { margin: .35em .5em .35em auto; }
+.sg-example-panel { padding: 1.25em; }
+.sg-example-panel pre { margin: 0; background: #1c2733; color: #e8eef3; border: 0; border-radius: 0; padding: 1em; overflow-x: auto; font-size: .85em; }
+.sg-copy-status { min-height: 1.4em; font-size: .85em; color: var(--sg-green-ink); margin: .3em 0 0; }
+
+/* ---------- Pattern finder ---------- */
+.sg-finder { border: 1px solid var(--sg-navy); max-width: 52em; margin-bottom: 2em; }
+.sg-finder-head { background: var(--sg-navy); color: #fff; padding: .6em 1.1em; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5em; align-items: baseline; }
+.sg-finder-head h2 { color: #fff; margin: 0; font-size: 1.3em; }
+.sg-finder-body { padding: 1.1em; }
+.sg-finder fieldset { border: 0; padding: 0; margin: 0; }
+.sg-finder legend { font-weight: 700; font-size: 1.15em; border: 0; margin-bottom: .6em; }
+.sg-finder-options { list-style: none; padding: 0; margin: 0; }
+.sg-finder-options li { margin-bottom: .5em; }
+.sg-finder-option { width: 100%; text-align: left; border: 1px solid #888; background: #fff; padding: .7em 1em; min-height: 2.75em; color: var(--sg-link); }
+.sg-finder-option:hover { border-color: var(--sg-navy); text-decoration: underline; }
+.sg-finder-trail { font-size: .85em; color: #555; margin-top: 1em; }
+
+/* ---------- Text checker ---------- */
+.sg-checker-text { white-space: pre-wrap; border: 1px solid var(--sg-border); padding: .75em 1em; }
+.sg-checker-text mark { background: #ffeb99; color: #333; border-bottom: 2px solid #c98f00; }
+.sg-issues > li { margin-bottom: 1em; }
+
+/* ---------- Motion and print ---------- */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media print {
+  .sg-find, .sg-results, .sg-rule-tools, .sg-sidenav-col, .sg-tags { display: none !important; }
+  .sg-quick .sg-rule * { display: revert !important; }
+}
+
+/* "Show full guidance" only makes sense in the quick reference view */
+.sg-expand { display: none; }
+.sg-quick .sg-expand:not([hidden]) { display: inline-block; }
