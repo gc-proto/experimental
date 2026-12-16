@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in, find a service or contact us - Canada.ca</title>
+<meta name="description" content="Sign in to a Government of Canada account, find a service, or contact a department or agency.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Noto+Sans:wght@400;700&display=swap">
+<!--
+  Concept B: merges services.html, contact.html, government/dept.html,
+  government/sign-in-online-account.html and news/media-contacts.html into one page.
+
+  - Wide screens (48em+): three ARIA tabs (arrow keys, Home/End work).
+  - Narrow screens: the same panels become an accordion of three disclosure buttons.
+  - Deep links: #sign-in, #find-a-service, #contact-us open the matching panel,
+    so the old URLs can redirect here with a hash.
+  - Data in ACCOUNTS and ORGS (bottom of file) was taken from the live pages on 2026-12-16.
+    Paths starting with "/" resolve to https://www.canada.ca.
+-->
+<style>
+:root{
+  --text:#333;--link:#284162;--link-hover:#0535d2;--visited:#7834bc;--brand:#26374a;--accent:#af3c43;
+  --rule:#ddd;--border:#ccc;--wash:#f1f2f3;--info:#269abc;--focus:#0535d2;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans",sans-serif;font-size:18px;line-height:1.5;color:var(--text);background:#fff}
+h1,h2,h3{font-family:Lato,sans-serif}
+a{color:var(--link)}a:visited{color:var(--visited)}a:hover{color:var(--link-hover)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:8px 16px;z-index:10}
+.skip:focus{left:8px}
+
+/* Header */
+.site-head{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
+.sig img{display:block;width:293px;height:auto;aspect-ratio:819/75.97}
+.head-tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.lang a{font-size:16px}
+.search{display:flex}
+.search input{width:260px;padding:8px 10px;border:1px solid #555;border-right:0;font:inherit;font-size:16px}
+.search button{background:var(--brand);color:#fff;border:0;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+.menubar{background:var(--brand)}
+.menubar .wrap{display:flex;justify-content:space-between;align-items:center}
+.menubar a,.menubar a:visited{color:#fff;font:700 17px Lato,sans-serif;display:inline-block;padding:12px 0;min-height:44px}
+
+/* Page title */
+.crumb{margin:16px 0 24px;font-size:16px}
+h1{font-size:38px;line-height:1.2;margin:0 0 18px;padding-bottom:10px;background:linear-gradient(var(--accent),var(--accent)) left bottom/72px 6px no-repeat}
+.lede{margin:0 0 28px}
+
+/* Doors: tabs on wide screens */
+.tablist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
+.tab{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px 22px;border-radius:4px 4px 0 0;cursor:pointer;font:inherit;
+  background:var(--wash);color:var(--link);border:1px solid var(--border);border-top:5px solid var(--border);border-bottom:1px solid var(--brand)}
+.tab[aria-selected="true"]{background:#fff;color:var(--brand);border-color:var(--brand);border-top-color:var(--brand);border-bottom-color:#fff}
+.tab:hover{border-top-color:var(--brand)}
+.door-title{font:700 22px Lato,sans-serif}
+.door-sub{font-size:15px;color:var(--text)}
+.acc-h{display:none;margin:0}
+.panel{border:1px solid var(--brand);border-radius:0 0 4px 4px;margin-top:-1px;padding:32px}
+
+/* Doors: accordion on narrow screens */
+@media (max-width:47.99em){
+  body{font-size:17px}
+  .wrap{padding:0 16px}
+  h1{font-size:30px;background-size:60px 5px}
+  .sig img{width:220px}
+  .search{flex:1 1 100%}
+  .search input{width:100%}
+  .tablist{display:none}
+  .acc-h{display:block;margin-top:10px}
+  .acc-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;cursor:pointer;padding:16px;min-height:44px;
+    background:var(--wash);color:var(--link);border:1px solid var(--border);border-radius:4px}
+  .acc-btn[aria-expanded="true"]{background:#fff;color:var(--brand);border-color:var(--brand);border-top:5px solid var(--brand);border-radius:4px 4px 0 0}
+  .acc-btn .door-title{font-size:21px;display:block}
+  .acc-btn .door-sub{font-size:14px;display:block;font-weight:400;color:var(--text)}
+  .acc-btn .chev{margin-left:auto;flex:none;transition:transform .15s}
+  .acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .panel{border-top:0;margin-top:0;padding:4px 16px 20px}
+}
+
+/* Panel content */
+.panel h2{font-size:26px;margin:0 0 12px}
+.panel h3{font-size:20px;margin:0 0 8px}
+.cols-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.links{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:20px;font-size:16px}
+.links-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 32px;margin:0 0 36px;padding-left:20px;font-size:17px}
+.section{border-top:1px solid var(--rule);margin-top:32px;padding-top:28px}
+.acct{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.acct:last-of-type{border-bottom:0}
+.acct a{font:700 19px Lato,sans-serif}
+.acct p{margin:0;font-size:15px}
+.acct .dept{font-size:14px;color:#555;white-space:nowrap}
+.alert{margin-top:20px;background:var(--wash);border-left:6px solid var(--info);padding:12px 16px;font-size:16px}
+.note{font-size:16px;margin:0 0 14px}
+.field{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.input,.select{width:100%;padding:10px 12px;border:1px solid #555;font:inherit;font-size:16px;background:#fff;min-height:44px}
+.filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin-bottom:14px}
+.count{font-size:14px;color:#555;margin:10px 0 0}
+.btn{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:4px;padding:0 16px;min-height:44px;font:700 16px Lato,sans-serif;cursor:pointer;margin-top:12px}
+.btn:hover{background:var(--wash)}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:16px}
+.t th,.t td{border-bottom:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
+.t thead th{background:var(--wash);border-bottom:2px solid var(--text);font-family:Lato,sans-serif}
+.t tbody tr:last-child>*{border-bottom:0}
+.t tbody th{font-weight:400}
+.t .abbr{color:#555}
+.t .site{font-size:14px}
+.t abbr{text-decoration:none;cursor:help}
+.none{color:#555}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+details{border:1px solid var(--border);border-radius:4px;background:#fff}
+summary{padding:14px 16px;font:700 18px Lato,sans-serif;color:var(--link);cursor:pointer;min-height:44px}
+details .links{padding:0 16px 16px 36px}
+.prov,.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 32px;margin:0;padding-left:20px;font-size:16px}
+
+@media (max-width:63.99em){
+  .cols-3,.links-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prov,.themes{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:47.99em){
+  .cols-2,.cols-3,.cats{grid-template-columns:1fr;gap:24px}
+  .cats{gap:8px}
+  .links-grid{grid-template-columns:1fr;gap:8px}
+  .prov,.themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .filters{grid-template-columns:1fr}
+  .panel h2{font-size:22px}
+  .acct a{font-size:18px}
+  /* Directory table stacks into cards on phones */
+  .t.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .t.stack,.t.stack tbody,.t.stack tr,.t.stack th,.t.stack td{display:block}
+  .t.stack tr{border-bottom:1px solid var(--rule);padding:10px 0}
+  .t.stack th{border:0;padding:2px 0 6px}
+  .t.stack td{display:inline-block;border:0;padding:0 18px 0 0;font-size:16px}
+  .t.stack td[data-label]::before{content:attr(data-label) " ";color:#555;font-size:14px}
+}
+
+/* Issue markers */
+.flag,.flag:visited{color:#d3080c;font-weight:700;text-decoration:none;margin-left:3px;font-size:1.15em;line-height:1}
+.flag:hover{text-decoration:underline}
+.flag-legend{font-size:16px;margin:-12px 0 28px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
+.flag-legend .flag{margin:0}
+.flag-legend label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.flag-legend input{width:20px;height:20px}
+body.no-flags .flag,body.no-flags #issues{display:none}
+body.no-flags .flag-legend .legend-text{display:none}
+#issues{border-top:4px solid #d3080c;margin-top:48px;padding-top:24px}
+#issues h2{font-size:26px;margin:0 0 8px}
+#issue-list{margin:16px 0 0;padding-left:28px;font-size:16px}
+#issue-list li{padding:10px 0;border-bottom:1px solid var(--rule)}
+#issue-list li:target{background:#fbeaea;outline:2px solid #d3080c;outline-offset:2px}
+#issue-list .src{color:#555;font-size:14px}
+#issue-list .btn{margin:6px 0 0;min-height:36px;font-size:15px}
+
+/* Footer */
+.foot-main{background:var(--brand);color:#fff}
+.foot-main .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:28px;padding-bottom:28px;font-size:16px}
+.foot-main h2{font-size:19px;margin:0 0 8px}
+.foot-main a,.foot-main a:visited{color:#fff}
+.foot-main ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.foot-sub{background:#f8f8f8}
+.foot-sub .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+.foot-sub ul{list-style:none;margin:0;padding:0;display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px}
+.foot-sub img{width:168px;height:auto;aspect-ratio:143/34;display:block}
+@media (max-width:47.99em){.foot-main .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header>
+  <div class="wrap site-head">
+    <a class="sig" href="https://www.canada.ca/en.html">
+      <img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/sig-blk-en.svg" alt="Government of Canada" width="293" height="27">
+      <span class="sr-only"> / <span lang="fr">Gouvernement du Canada</span></span>
+    </a>
+    <div class="head-tools">
+      <div class="lang"><a href="https://www.canada.ca/fr/services.html" lang="fr" hreflang="fr">Français</a></div>
+      <form class="search" role="search" action="https://www.canada.ca/en/sr/srb.html" method="get">
+        <label for="site-search" class="sr-only">Search Canada.ca</label>
+        <input id="site-search" type="search" name="q" placeholder="Search Canada.ca" autocomplete="off">
+        <button type="submit"><span class="sr-only">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </form>
+    </div>
+  </div>
+  <nav class="menubar" aria-label="Site">
+    <div class="wrap"><a href="https://www.canada.ca/en.html">Menu</a><a href="#sign-in">Sign in</a></div>
+  </nav>
+</header>
+
+<main id="main" class="wrap" style="padding-bottom:56px">
+  <nav aria-label="Breadcrumb" class="crumb"><a href="https://www.canada.ca/en.html">Canada.ca</a></nav>
+  <h1>Sign in, find a service or contact us</h1>
+  <p class="lede">What do you need to do?</p>
+  <p class="flag-legend"><span class="legend-text"><span class="flag" aria-hidden="true">*</span> Red asterisks mark problems found on the current live pages. <a href="#issues">See all <span class="issue-count"></span> problems</a></span>
+    <label><input type="checkbox" id="toggle-flags" checked> Show problem markers</label></p>
+
+  <div id="doors">
+    <div class="tablist" role="tablist" aria-label="What do you need to do?">
+      <button class="tab" role="tab" id="tab-sign-in" aria-controls="panel-sign-in" data-target="sign-in" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <span class="door-title">Sign in</span><span class="door-sub">CRA, Service Canada, IRCC and 90 other accounts</span>
+      </button>
+      <button class="tab" role="tab" id="tab-find-a-service" aria-controls="panel-find-a-service" data-target="find-a-service" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports, provincial services</span>
+      </button>
+      <button class="tab" role="tab" id="tab-contact-us" aria-controls="panel-contact-us" data-target="contact-us" type="button">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>
+        <span class="door-title">Contact us</span><span class="door-sub">Phone, email, departments and media relations</span>
+      </button>
+    </div>
+
+    <!-- ===== Sign in ===== -->
+    <h2 class="acc-h"><button class="acc-btn" id="acc-sign-in" aria-controls="panel-sign-in" data-target="sign-in" type="button">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+      <span><span class="door-title">Sign in</span><span class="door-sub">CRA, Service Canada, IRCC and more</span></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button></h2>
+    <div class="panel" id="panel-sign-in" data-id="sign-in">
+      <div class="cols-2">
+        <div>
+          <h2>Most used accounts</h2>
+          <div class="acct"><div><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html">CRA account</a><p>My Account, My Business Account, Represent a Client</p></div><span class="dept">CRA</span></div>
+          <div class="acct"><div><a href="https://www.canada.ca/en/employment-social-development/services/my-account.html">My Service Canada Account</a><p>EI, CPP, OAS, student loans, dental care, disability benefit</p></div><span class="dept">SC</span></div>
+          <div class="acct"><div><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/ircc-accounts.html">IRCC account</a><p>Visas, permits, permanent residence, citizenship</p></div><span class="dept">IRCC</span></div>
+          <div class="acct"><div><a href="https://srv265.hrdc-drhc.gc.ca/interdec/ouverturedesession-login/ouverturedesession-login.aspx?lang=eng">EI reporting</a><p>Submit your Employment Insurance reports</p></div><span class="dept">SC</span></div>
+          <h3 style="margin-top:20px">Account help</h3>
+          <ul class="links">
+            <li><a href="https://www.canada.ca/en/government/sign-in-online-account/gckey.html">GCKey username and password help</a></li>
+            <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services/help-cra-sign-in-services.html?type=myacct">Help with using your CRA account</a></li>
+            <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services/register-cra-sign-in-services.html">Open a CRA My Account</a></li>
+            <li><a href="https://www.canada.ca/en/employment-social-development/services/my-account/find-pac.html">Personal Access Code (PAC) for My Service Canada Account</a></li>
+          </ul>
+          <div class="alert"><strong>Changing your address?</strong> Departments don't share address changes. <a href="https://www.canada.ca/en/government/change-address.html">Change your address for each service</a>.</div>
+        </div>
+        <div>
+          <h2>All online accounts (<span id="acct-total">93</span>)</h2>
+          <div class="filters">
+            <div><label class="field" for="acct-q">Filter by account or department</label><input class="input" id="acct-q" type="search" placeholder="e.g. NEXUS, Job Bank, CBSA" autocomplete="off"></div>
+            <div><label class="field" for="acct-dept">Department</label><select class="select" id="acct-dept"><option value="">All departments</option></select></div>
+          </div>
+          <table class="t" aria-describedby="acct-count">
+            <thead><tr><th scope="col" style="width:72%">Account</th><th scope="col" style="width:28%">Department</th></tr></thead>
+            <tbody id="acct-rows"></tbody>
+          </table>
+          <p class="count" id="acct-count" aria-live="polite"></p>
+          <button class="btn" id="acct-more" type="button" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Find a service ===== -->
+    <h2 class="acc-h"><button class="acc-btn" id="acc-find-a-service" aria-controls="panel-find-a-service" data-target="find-a-service" type="button">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span><span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports, provincial services</span></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button></h2>
+    <div class="panel" id="panel-find-a-service" data-id="find-a-service">
+      <h2>Most requested</h2>
+      <ul class="links-grid">
+        <li><a href="https://www.canada.ca/en/employment-social-development/services/sin.html">Social Insurance Number (SIN)</a></li>
+        <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html">Canadian Dental Care Plan</a></li>
+        <li><a href="https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/ei-roe.html">Record of employment (ROE)</a></li>
+        <li><a href="https://www.canada.ca/en/government/grants-funding.html">Find grants and funding</a></li>
+        <li><a href="https://www.canada.ca/en/services/jobs/opportunities.html">Find a job</a></li>
+        <li><a href="https://www.canada.ca/en/services/benefits/finder.html">Benefits finder</a></li>
+      </ul>
+
+      <h2>By category</h2>
+      <div class="cats">
+        <details><summary>Employment Insurance and leave</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/services/benefits/ei/employment-insurance-reporting.html">Submit an Employment Insurance report</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/apply.html">Apply for Employment Insurance</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/after-applying.html">Check your Employment Insurance (EI) claim</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/family.html">Maternity, parental, and caregiving benefits and leave</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/ei/ei-sickness.html">Sickness benefits and leave</a></li></ul></details>
+        <details><summary>Benefits, dental care and other financial support</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/services/benefits/disability.html">Disability benefits</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html">Canadian Dental Care Plan</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/education/student-aid.html">Student aid</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit.html">Canada Child Benefit (CCB)</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-workers-benefit.html">Canada Workers Benefit</a></li>
+          <li><a href="https://www.canada.ca/en/government/grants-funding.html">Find grants and funding</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/housing.html">Housing benefits</a></li>
+          <li><a href="https://www.canada.ca/en/services/taxes/child-and-family-benefits.html">Tax credits for individuals</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/finder.html">Benefits finder</a></li></ul></details>
+        <details><summary>Retirement pensions (CPP, OAS, GIS)</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/services/benefits/calendar.html">Pension payment dates</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/publicpensions/cpp/retirement-income-calculator.html">Canadian Retirement Income Calculator</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/payments.html">Old Age Security (OAS): estimate payment amounts</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/publicpensions/cpp/amount.html">Canada Pension Plan (CPP): how much you could receive</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/services/my-account/cpp.html">View payment amounts in My Service Canada Account (MSCA)</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/guaranteed-income-supplement.html">Guaranteed Income Supplement (GIS)</a></li>
+          <li><a href="https://www.canada.ca/en/services/retirement.html">Learn and plan for your retirement</a></li></ul></details>
+        <details><summary>Passports for Canadians</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/renew-adult-passport.html">Renew a Canadian passport</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/check-passport-travel-document-application.html">Check the status of a passport application</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/new-adult-passport.html">Apply for a new Canadian passport</a></li></ul></details>
+        <details><summary>Come to Canada</summary><ul class="links">
+          <li><a href="https://ircc.canada.ca/explore-programs/index.asp">Explore immigration programs to come to Canada</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/work-permit.html">Work permit</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/visitor-visa.html">Visitor visa</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html">Electronic Travel Authorization (eTA)</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit.html">Study permit</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-status.html">Check your application status</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-processing-times.html">Check processing times</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry.html">Immigrate through Express Entry</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees.html">Immigrate as a provincial nominee</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship.html">Sponsor your family members to immigrate to Canada</a></li></ul></details>
+        <details><summary>Canadian citizenship and permanent resident cards</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship.html">Apply for Canadian citizenship</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/check-status.html">Check your application status</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/permanent-residents/card.html">Get, renew or replace a permanent resident card</a></li></ul></details>
+        <details><summary>Personal taxes</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-individuals/account-individuals/online-mail-individuals.html">Check your mail from the CRA</a></li>
+          <li><a href="https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/how-file.html">File your tax return</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/a-copy-your-tax-slips.html">View or download a T4 and other tax slips</a></li>
+          <li><a href="https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/after-you-file/noa-nor.html#get">Get a copy of a notice of assessment or reassessment</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4466/tax-free-savings-account-tfsa-guide-individuals.html#P44_1120">Find your Tax-Free Savings Account (TFSA) contribution limit</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/refunds.html">Find out when you can expect your tax refund</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/payments/payments-cra.html">Make a payment to the CRA</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses.html">Find out which tax deductions, credits, or expenses you can claim</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/contributing-a-rrsp-prpp/where-you-find-your-rrsp-prpp-deduction-limit.html">Find your Registered Retirement Savings Plan (RRSP) contribution limit</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/segments/tax-credits-deductions-persons-disabilities/disability-tax-credit.html">Disability tax credit</a></li></ul></details>
+        <details><summary>Business taxes</summary><ul class="links">
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/file-gst-hst-return.html">File a GST/HST return</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/payments/payments-cra.html">Make a payment to the CRA</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-businesses/payroll-deductions-online-calculator.html">Calculate payroll deductions</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html">File an employer information return (T4 Summary)</a></li></ul></details>
+        <details><summary>Alerts and advisories</summary><ul class="links">
+          <li><a href="https://weather.gc.ca/mainmenu/alert_menu_e.html">Weather alerts</a></li>
+          <li><a href="https://travel.gc.ca/travelling/advisories">Travel advice and advisories</a></li>
+          <li><a href="https://recalls-rappels.canada.ca/en">Recalls and safety alerts</a></li></ul></details>
+      </div>
+
+      <div class="section">
+        <h2>Provincial and territorial services</h2>
+        <p class="note">Birth certificates, marriage licences, driver's licences and health cards are provided by your province or territory.</p>
+        <ul class="prov">
+          <li><a href="https://www.alberta.ca/">Alberta</a></li>
+          <li><a href="https://www2.gov.bc.ca/gov/content/home">British Columbia</a></li>
+          <li><a href="https://www.gov.mb.ca/">Manitoba</a></li>
+          <li><a href="https://www.gnb.ca/en.html">New Brunswick</a></li>
+          <li><a href="https://www.gov.nl.ca/">Newfoundland and Labrador</a></li>
+          <li><a href="https://www.gov.nt.ca/">Northwest Territories</a></li>
+          <li><a href="https://www.novascotia.ca/">Nova Scotia</a></li>
+          <li><a href="https://www.gov.nu.ca/en">Nunavut</a></li>
+          <li><a href="https://www.ontario.ca/page/government-ontario">Ontario</a></li>
+          <li><a href="https://www.princeedwardisland.ca/en">Prince Edward Island</a></li>
+          <li><a href="https://www.quebec.ca/en">Quebec</a></li>
+          <li><a href="https://www.saskatchewan.ca/">Saskatchewan</a></li>
+          <li><a href="https://yukon.ca/en">Yukon</a></li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h2>Browse services by theme</h2>
+        <ul class="themes">
+          <li><a href="https://www.canada.ca/en/services/jobs.html">Jobs</a></li>
+          <li><a href="https://www.canada.ca/en/services/immigration-citizenship.html">Immigration and citizenship</a></li>
+          <li><a href="https://travel.gc.ca/">Travel and tourism</a></li>
+          <li><a href="https://www.canada.ca/en/services/business.html">Business and industry</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits.html">Benefits</a></li>
+          <li><a href="https://www.canada.ca/en/services/health.html">Health</a></li>
+          <li><a href="https://www.canada.ca/en/services/taxes.html">Taxes</a></li>
+          <li><a href="https://www.canada.ca/en/services/environment.html">Environment and natural resources</a></li>
+          <li><a href="https://www.canada.ca/en/services/defence.html">National security and defence</a></li>
+          <li><a href="https://www.canada.ca/en/services/culture.html">Culture, history and sport</a></li>
+          <li><a href="https://www.canada.ca/en/services/policing.html">Policing, justice and emergencies</a></li>
+          <li><a href="https://www.canada.ca/en/services/transport.html">Transport and infrastructure</a></li>
+          <li><a href="https://www.international.gc.ca/world-monde/index.aspx?lang=eng">Canada and the world</a></li>
+          <li><a href="https://www.canada.ca/en/services/finance.html">Money and finances</a></li>
+          <li><a href="https://www.canada.ca/en/services/science.html">Science and innovation</a></li>
+          <li><a href="https://www.canada.ca/en/services/life-events.html">Manage life events</a></li>
+          <li><a href="https://www.canada.ca/en/services/indigenous-peoples.html">Indigenous Peoples</a></li>
+          <li><a href="https://www.canada.ca/en/services/veterans-military.html">Veterans and military</a></li>
+          <li><a href="https://www.canada.ca/en/services/youth.html">Youth</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== Contact us ===== -->
+    <h2 class="acc-h"><button class="acc-btn" id="acc-contact-us" aria-controls="panel-contact-us" data-target="contact-us" type="button">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>
+      <span><span class="door-title">Contact us</span><span class="door-sub">Phone, email, departments and media</span></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button></h2>
+    <div class="panel" id="panel-contact-us" data-id="contact-us">
+      <h2>Most frequent contacts</h2>
+      <div class="cols-3" style="margin-bottom:8px">
+        <div><h3>Benefits</h3><ul class="links">
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/ei-individual.html">Employment Insurance (EI) for individuals</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/employment-insurance-employers.html">Employment Insurance (EI) for employers</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/cpp.html">Canada Pension Plan (CPP)</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/oas.html">Old Age Security (OAS)</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan/contact.html">Canadian Dental Care Plan</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit/contact.html">Canada Disability Benefit</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/contact.html">Canada child benefit (CCB)</a></li></ul></div>
+        <div><h3>Taxes</h3><ul class="links">
+          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html">Taxes for Canadians and businesses</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html#tbl-international">International tax and non-resident enquiries</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/sin.html">Social Insurance Number (SIN)</a></li></ul></div>
+        <div><h3>Immigration and travel</h3><ul class="links">
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/contact-ircc.html">eTAs, visas, permits, permanent residence, immigration</a></li>
+          <li><a href="https://www.cbsa-asfc.gc.ca/contact/bis-sif-eng.html">Crossing the border</a></li>
+          <li><a href="https://travel.gc.ca/assistance">Travel assistance abroad for Canadians</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/contact-passport-program.html">Passports for Canadians</a></li></ul></div>
+        <div><h3>Change your address or banking information</h3><ul class="links">
+          <li><a href="https://www.canada.ca/en/government/change-address.html">Change your address</a></li>
+          <li><a href="https://www.canada.ca/en/public-services-procurement/services/payments-to-from-government/direct-deposit.html">Sign up for direct deposit or update your banking information</a></li></ul></div>
+        <div><h3>Representatives and employees</h3><ul class="links">
+          <li><a href="https://gcdirectory-gcannuaire.ssc-spc.gc.ca/en/GCD/?rd=1&amp;pgid=002">Government employee directory</a></li>
+          <li><a href="https://www.ourcommons.ca/Members/en/search">Find your Member of Parliament</a></li>
+          <li><a href="https://sencanada.ca/en/senators/">Members of the Senate</a></li>
+          <li><a href="https://www.international.gc.ca/protocol-protocole/reps.aspx?lang=eng&amp;view=d">Foreign representatives in Canada</a></li></ul></div>
+        <div><h3>Get general help</h3><ul class="links">
+          <li><a href="https://www.canada.ca/en/contact/contact-1-800-o-canada.html">By telephone</a></li>
+          <li><a href="https://www.canada.ca/en/contact/questions.html">By email</a></li></ul></div>
+      </div>
+
+      <div class="section">
+        <h2>Find contacts by department or agency</h2>
+        <p class="note"><strong>Journalists:</strong> use the Media relations column. Where an organization has no media contact, it links to its general contact page.</p>
+        <label class="field" for="org-q">Filter by name or abbreviation</label>
+        <input class="input" id="org-q" type="search" placeholder="e.g. CRA, Health, Veterans" autocomplete="off" style="max-width:520px;margin-bottom:14px">
+        <table class="t stack" aria-describedby="org-count">
+          <thead><tr><th scope="col" style="width:46%">Department or agency</th><th scope="col" style="width:18%">Contact</th><th scope="col" style="width:22%">Media relations</th><th scope="col" style="width:14%">Website</th></tr></thead>
+          <tbody id="org-rows"></tbody>
+        </table>
+        <p class="count" id="org-count" aria-live="polite"></p>
+        <button class="btn" id="org-more" type="button" hidden></button>
+      </div>
+    </div>
+  </div>
+
+  <section id="issues" aria-labelledby="issues-h">
+    <h2 id="issues-h">Problems found on the live pages (<span class="issue-count"></span>)</h2>
+    <p class="note">Found while merging the five pages on December 16, 2026. Each <span class="flag" aria-hidden="true">*</span> on this page links to one of these.</p>
+    <ol id="issue-list"></ol>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-main">
+    <div class="wrap">
+      <nav aria-labelledby="f1"><h2 id="f1">Government of Canada</h2><ul>
+        <li><a href="#sign-in">Sign in, services and contacts</a></li>
+        <li><a href="https://www.canada.ca/en/government/system.html">About government</a></li></ul></nav>
+      <nav aria-labelledby="f2"><h2 id="f2">News</h2><ul>
+        <li><a href="https://www.canada.ca/en/news.html">Newsroom</a></li>
+        <li><a href="#contact-us">Media relations contacts</a></li></ul></nav>
+      <nav aria-labelledby="f3"><h2 id="f3">Government of Canada Corporate</h2><ul>
+        <li><a href="https://www.canada.ca/en/social.html">Social media</a></li>
+        <li><a href="https://www.canada.ca/en/mobile.html">Mobile applications</a></li>
+        <li><a href="https://www.canada.ca/en/government/about-canada-ca.html">About Canada.ca</a></li></ul></nav>
+    </div>
+  </div>
+  <div class="foot-sub">
+    <div class="wrap">
+      <ul>
+        <li><a href="https://www.canada.ca/en/transparency/terms.html">Terms and conditions</a></li>
+        <li><a href="https://www.canada.ca/en/transparency/privacy.html">Privacy</a></li>
+      </ul>
+      <img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/wmms-blk.svg" alt="Symbol of the Government of Canada" width="168" height="40">
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Sources: canada.ca/en/government/dept.html (websites), /en/contact.html (contact pages),
+  // /en/news/media-contacts.html (media relations). [name, abbreviation, website, contact, media relations]
+  // Paths starting with "/" are on www.canada.ca.
+  var ORGS = [
+["Accessibility Standards Canada","ASC","https://accessible.canada.ca/","https://accessible.canada.ca/contact","https://accessible.canada.ca/contact"],
+["Administrative Tribunals Support Service of Canada","ATSSC","/en/administrative-tribunals-support-service.html","/en/administrative-tribunals-support-service/contact.html","/en/administrative-tribunals-support-service/contact.html"],
+["Agriculture and Agri-Food Canada","AAFC","https://agriculture.canada.ca/en","https://agriculture.canada.ca/en/contact","https://agriculture.canada.ca/en/contact-agriculture-and-agri-food-canada/media-enquiries"],
+["Atlantic Canada Opportunities Agency","ACOA","/en/atlantic-canada-opportunities.html","/en/atlantic-canada-opportunities.html","/en/atlantic-canada-opportunities.html"],
+["Atlantic Pilotage Authority Canada","APA","https://www.atlanticpilotage.com/","https://www.atlanticpilotage.com/contact/","https://www.atlanticpilotage.com/contact/"],
+["Atomic Energy of Canada Limited","AECL","https://www.aecl.ca/","https://www.aecl.ca/contact-us/","https://www.aecl.ca/contact-us/"],
+["Auditor General of Canada (Office of the)","OAG","/en/auditor-general.html","/en/auditor-general/contact-us.html","/en/auditor-general/contact-us.html"],
+["Bank of Canada","","https://www.bankofcanada.ca/","http://www.bankofcanada.ca/about/contact-information/","https://www.bankofcanada.ca/press/contacts/"],
+["Bank of Canada Museum","","https://www.bankofcanadamuseum.ca/","https://www.bankofcanadamuseum.ca/about-us/contact/?page_moved=1","https://www.bankofcanadamuseum.ca/about-us/contact/"],
+["Blue Water Bridge Canada","BWB","https://bluewaterbridge.ca/","https://bluewaterbridge.ca/contact-us/","https://www.bluewaterbridge.ca/home/contact_us"],
+["Business Development Bank of Canada","BDC","https://www.bdc.ca/en","https://www.bdc.ca/en/contact-us","https://www.bdc.ca/en/about/mediaroom/Pages/default.aspx"],
+["Cadets","","","","/en/department-national-defence/services/cadets-junior-canadian-rangers/cadets/contact-us.html"],
+["Canada 150 Research Chairs Program","","","","https://canada150.chairs-chaires.gc.ca/news_room-salle_de_presse/index-eng.aspx"],
+["Canada Agricultural Review Tribunal","CART","https://cart-crac.gc.ca/index-en.html","https://cart-crac.gc.ca/contact/tribunal-offices-en.asp","https://cart-crac.gc.ca/contact/tribunal-offices-en.asp"],
+["Canada Agriculture and Food Museum","","https://ingenium.ca/agriculture/en/","https://ingenium.ca/agriculture/en/","https://ingeniumcanada.org/newsroom"],
+["Canada Aviation and Space Museum","","https://ingenium.ca/aviation/en/","https://ingenium.ca/aviation/en/","https://ingeniumcanada.org/newsroom"],
+["Canada Biomedical Research Fund","","","","https://www.sshrc-crsh.gc.ca/funding-financement/cbrf-frbc/index-eng.aspx"],
+["Canada Border Services Agency","CBSA","https://www.cbsa-asfc.gc.ca/menu-eng.html","http://www.cbsa-asfc.gc.ca/contact/menu-eng.html","https://www.cbsa-asfc.gc.ca/media/media-eng.html"],
+["Canada Council for the Arts","","https://canadacouncil.ca/","http://canadacouncil.ca/contact","https://canadacouncil.ca/press#sort=%40fpublishz32xdate10789%20descending"],
+["Canada Deposit Insurance Corporation","CDIC","https://www.cdic.ca/","https://www.cdic.ca/about/contact-us/","https://www.cdic.ca/contact-us/"],
+["Canada Development Investment Corporation","CDEV","https://cdev.gc.ca/","https://cdev.gc.ca/contact/","https://cdev.gc.ca/reports-transparency/#contact-us"],
+["Canada Economic Development for Quebec Regions","CED","/en/economic-development-quebec-regions.html","/en/economic-development-quebec-regions/contact-us.html","https://ced.canada.ca/en/contact-us/"],
+["Canada Employment Insurance Commission","CEIC","/en/employment-social-development/corporate/portfolio/ei-commission.html","/en/employment-social-development/corporate/portfolio/ei-commission.html","/en/employment-social-development/corporate/portfolio/ei-commission.html"],
+["Canada Energy Regulator","CER","https://www.cer-rec.gc.ca/index-eng.html","https://www.cer-rec.gc.ca/en/about/contact/index.html","https://www.cer-rec.gc.ca/en/about/news-room/"],
+["Canada Excellence Research Chairs Program","CERC","","","https://www.cerc.gc.ca/news_room-salle_de_presse/index-eng.aspx"],
+["Canada Firearms Centre","CAFC","https://rcmp.ca/en/firearms","https://rcmp.ca/en/firearms/contact-canadian-firearms-program",""],
+["Canada First Research Excellence Fund","","","","https://www.cfref-apogee.gc.ca/news_room-salle_de_presse/index-eng.aspx"],
+["Canada Industrial Relations Board","CIRB","https://www.cirb-ccri.gc.ca/en","https://www.cirb-ccri.gc.ca/en/about-us/contact-us","https://www.cirb-ccri.gc.ca/eic/site/047.nsf/eng/home"],
+["Canada Infrastructure Bank","CIB","https://cib-bic.ca/en/about-us/our-purpose/","https://cib-bic.ca/en/contact-us/","https://cib-bic.ca/en/contact-us/"],
+["Canada Lands Company Limited","CLC","https://www.clc-sic.ca/","https://www.clc-sic.ca/contact","https://en.clc.ca/contact"],
+["Canada Mortgage and Housing Corporation","CMHC","https://www.cmhc-schl.gc.ca/en","https://www.cmhc-schl.gc.ca/about-us/contact-us","https://www.cmhc.ca/en/corp/nero/nero_002.cfm"],
+["Canada Pension Plan","CPP","/en/services/benefits/publicpensions/cpp.html","/en/employment-social-development/corporate/contact/cpp.html",""],
+["Canada Pension Plan Investment Board","CPPIB","https://www.cppinvestments.com/","http://www.cppib.com/en/contact/","https://www.cppib.com/en/contact.html"],
+["Canada Post","CPC","https://www.canadapost-postescanada.ca/cpc/en/home.page","https://www.canadapost-postescanada.ca/cpc/en/support.page#panel2-3","https://www.canadapost.ca/web/en/pages/aboutus/mediacentre/default.page"],
+["Canada Research Chairs","","https://www.chairs-chaires.gc.ca/home-accueil-eng.aspx","http://www.chairs-chaires.gc.ca/contact-coordonnees/index-eng.aspx",""],
+["Canada Research Chairs Program","CRPC","","","https://www.chairs-chaires.gc.ca/media-medias/index-eng.aspx"],
+["Canada Revenue Agency","CRA","/en/revenue-agency.html","/en/revenue-agency/corporate/contact-information.html","/en/revenue-agency/news/newsroom/media-contact-list.html"],
+["Canada School of Public Service","CSPS","https://www.csps-efpc.gc.ca/index-eng.aspx","http://www.csps-efpc.gc.ca/contact_us/index-eng.aspx","https://www.csps-efpc.gc.ca/contact_us/inquiries-eng.aspx"],
+["Canada Science and Technology Museum","","https://ingenium.ca/scitech/en/","https://ingenium.ca/scitech/en/","https://ingeniumcanada.org/newsroom"],
+["Canada Water Agency","CWA","/en/canada-water-agency.html","/en/canada-water-agency.html","/en/environment-climate-change/corporate/contact.html"],
+["Canada-Chile Agreement on Environmental Cooperation","CCAEC","","","/en/environment-climate-change/corporate/international-affairs/partnerships-countries-regions/latin-america-caribbean/canada-chile-environmental-agreement.html"],
+["Canadian Air Transport Security Authority","CATSA","https://www.catsa-acsta.gc.ca/en","https://www.catsa-acsta.gc.ca/en/contact-us","https://www.catsa-acsta.gc.ca/en/media"],
+["Canadian Army","CA","/en/army.html","/en/department-national-defence/services/contact-us.html","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["Canadian Biodiversity Information Facility","CBIF","","","https://www.cbif.gc.ca/about/about_e.php"],
+["Canadian Centre for Occupational Health and Safety","CCOHS","https://www.ccohs.ca/","http://www.ccohs.ca/ccohs/contacting.html","https://www.ccohs.ca/newsroom/"],
+["Canadian Coast Guard","CCG","/en/canadian-coast-guard.html","/en/canadian-coast-guard.html","/en/canadian-coast-guard/corporate/contact-us.html"],
+["Canadian Commercial Corporation","CCC","https://www.ccc.ca/en/","https://www.ccc.ca/en/contact-us/","https://www.ccc.ca/en/ccc/contact-us"],
+["Canadian Conservation Institute","CCI","/en/conservation-institute.html","/en/conservation-institute/corporate/contact.html","/en/canadian-heritage/corporate/contact-media.html"],
+["Canadian Cultural Property Export Review Board","CCPERB","https://ccperb-cceebc.gc.ca/en/index-en.html","https://ccperb-cceebc.gc.ca/en/index-en.html","/en/canadian-heritage/corporate/contact-media.html"],
+["Canadian Dairy Commission","CDC","https://cdc-ccl.ca/en/node/672","https://www.cdc-ccl.ca/en/node/672","https://www.cdc-ccl.ca/en/node/672"],
+["Canadian Food Inspection Agency","CFIA","https://inspection.canada.ca/en","https://inspection.canada.ca/en/about-cfia/contact-us","https://inspection.canada.ca/en/about-cfia/contact-cfia#media"],
+["Canadian Forces Housing Agency","CFHA","/en/department-national-defence/services/benefits-military/military-housing.html","/en/department-national-defence/services/benefits-military/military-housing/contact-cfha.html",""],
+["Canadian General Standards Board","CGSB","","","https://www.tpsgc-pwgsc.gc.ca/ongc-cgsb/cn-cu-eng.html"],
+["Canadian Grain Commission","CGC","/en/grain-commission.html","/en/grain-commission/corporate/contact.html","/en/grain-commission/corporate/contact.html"],
+["Canadian Heritage","PCH","/en/canadian-heritage.html","/en/canadian-heritage/contact-us.html","/en/canadian-heritage/corporate/contact-media.html"],
+["Canadian Heritage Information Network","CHIN","/en/heritage-information-network.html","/en/heritage-information-network/corporate/contact.html","/en/canadian-heritage/corporate/contact-media.html"],
+["Canadian Human Rights Commission","CHRC","https://www.chrc-ccdp.gc.ca/","https://www.chrc-ccdp.gc.ca/contact-the-commission","https://www.chrc-ccdp.gc.ca/contact-the-commission#media"],
+["Canadian Human Rights Tribunal","CHRT","https://www.chrt-tcdp.gc.ca/en","https://www.chrt-tcdp.gc.ca/en/about-us/contact-us","https://chrt-tcdp.gc.ca/en/about-us/contact-us"],
+["Canadian Institutes of Health Research","CIHR","https://www.cihr-irsc.gc.ca/e/193.html","http://www.cihr-irsc.gc.ca/e/9833.html","https://www.cihr-irsc.gc.ca/e/37796.html"],
+["Canadian Intellectual Property Office","CIPO","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/contact-canadian-intellectual-property-office","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/contact-canadian-intellectual-property-office"],
+["Canadian Intergovernmental Conference Secretariat","CICS","https://scics.ca/en/","http://www.scics.ca/en/contact-us/","https://scics.ca/en/contact-us/"],
+["Canadian International Trade Tribunal","CITT","https://www.citt-tcce.gc.ca/en","https://www.citt-tcce.gc.ca/en/contact-us/general-inquiries","https://www.citt-tcce.gc.ca/en/contact-us/general-inquiries"],
+["Canadian Judicial Council","CJC","https://cjc-ccm.ca/en","https://cjc-ccm.ca/en/contact-us","https://cjc-ccm.ca/en/news"],
+["Canadian Museum for Human Rights","CMHR","https://humanrights.ca/","https://humanrights.ca/about/contact-us","https://www.friendsofcmhr.com/contact/"],
+["Canadian Museum of History","CMH","https://www.historymuseum.ca/","http://www.historymuseum.ca/about/contact-us/","https://www.historymuseum.ca/about/media-centre/"],
+["Canadian Museum of Immigration at Pier 21","CMIP","https://pier21.ca/","https://pier21.ca/contact-us",""],
+["Canadian Museum of Nature","CMN","https://nature.ca/en/","https://nature.ca/en/about-the-museum/contact-us/","https://nature.ca/en/contact-us"],
+["Canadian Northern Economic Development Agency","CanNor","https://www.cannor.gc.ca/eng/1351104567432/1351104589057","http://www.cannor.gc.ca/eng/1370268540386/1370268567833","https://www.north.gc.ca/inf/cnt-eng.asp"],
+["Canadian Nuclear Safety Commission","CNSC","https://www.cnsc-ccsn.gc.ca/eng/","https://www.cnsc-ccsn.gc.ca/eng/contact-us/","https://www.cnsc-ccsn.gc.ca/eng/contact-us/"],
+["Canadian Pari-Mutuel Agency","CPMA","https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel","https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel/contact","https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel/contact"],
+["Canadian Police College","CPC","https://www.cpc-ccp.gc.ca/index-eng.htm","https://www.cpc-ccp.gc.ca/about-apropos/contact-contactez-eng.htm","https://www.cpc-ccp.gc.ca/about-apropos/contact-contactez-eng.htm"],
+["Canadian Race Relations Foundation","CRRF","https://crrf-fcrr.ca/","https://crrf-fcrr.ca/contact/","https://crrf-fcrr.ca/contact/"],
+["Canadian Radio-Television and Telecommunications Commission","CRTC","https://www.crtc.gc.ca/eng/home-accueil.htm","http://www.crtc.gc.ca/eng/contact/","https://www.crtc.gc.ca/eng/media.htm"],
+["Canadian Rangers","","","","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["Canadian Security Intelligence Service","CSIS","/en/security-intelligence-service.html","/en/security-intelligence-service/corporate/contact-us.html","/en/security-intelligence-service/corporate/contact-us.html"],
+["Canadian Space Agency","CSA","https://www.asc-csa.gc.ca/eng/","http://www.asc-csa.gc.ca/eng/contact.asp","https://www.asc-csa.gc.ca/eng/contact.asp"],
+["Canadian Special Operations Forces Command","CANSOFCOM","/en/special-operations-forces-command.html","/en/special-operations-forces-command/corporate/contact.html","/en/special-operations-forces-command/corporate/contact.html"],
+["Canadian Trade Commissioner Service","TCS","https://www.tradecommissioner.gc.ca/en.html","https://www.tradecommissioner.gc.ca/en/about-us/contact-us.html","https://www.tradecommissioner.gc.ca/en/about-us/contact-us.html"],
+["Canadian Transportation Agency","CTA","/en/transportation-agency.html","https://www.otc-cta.gc.ca/eng/contact","https://www.otc-cta.gc.ca/eng/news"],
+["Canadian War Museum","","https://www.warmuseum.ca/","http://www.warmuseum.ca/about/contact-us/","https://www.warmuseum.ca/about/media-centre/"],
+["CBC/Radio-Canada","CBC","https://cbc.radio-canada.ca/en","http://www.cbc.radio-canada.ca/en/contact-us/","https://cbc.radio-canada.ca/en/media-contact"],
+["Chief Accessibility Officer (Office of the)","OCAO","/en/employment-social-development/corporate/office-chief-accessibility-officer.html","/en/employment-social-development/corporate/office-chief-accessibility-officer.html","/en/employment-social-development/corporate/office-chief-accessibility-officer.html"],
+["Chief Electoral Officer of Canada","CEOC","","","https://www.elections.ca/intro.asp?section=med&document=index&lang=e"],
+["Chief Military Judge (Office of the)","OCMJ","/en/chief-military-judge.html","/en/chief-military-judge/corporate-information/contact.html",""],
+["Chief of the Defence Staff","CDS","","","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["Civilian Review and Complaints Commission for the RCMP","CRCC","https://www.crcc-ccetp.gc.ca/en","https://www.crcc-ccetp.gc.ca/en/commission/contact-us","https://www.crcc-ccetp.gc.ca/en/newsroom"],
+["Commissioner for Federal Judicial Affairs Canada (Office of the)","FJA","https://www.fja.gc.ca/home-accueil/index-eng.html","http://www.fja-cmf.gc.ca/contact/index-eng.html","https://www.fja-cmf.gc.ca/contact/index-eng.html"],
+["Commissioner of Lobbying of Canada (Office of the)","OCL","https://lobbycanada.gc.ca/en/","https://lobbycanada.gc.ca/en/contact-us/","https://lobbycanada.gc.ca/en/contact-us/"],
+["Commissioner of Official Languages (Office of the)","OCOL","https://www.clo-ocol.gc.ca/en","https://www.clo-ocol.gc.ca/en/contact-us","https://www.clo-ocol.gc.ca/en/contact-us"],
+["Communications Research Centre Canada","CRC","https://ised-isde.canada.ca/site/communications-research-centre-canada/en","https://ised-isde.canada.ca/site/ised/en/contact-innovation-science-and-economic-development-canada","https://www.ic.gc.ca/eic/site/064.nsf/eng/h_02947.html"],
+["Communications Security Establishment Canada","CSE","https://www.cse-cst.gc.ca/en","https://www.cse-cst.gc.ca/en/contact-communications-security-establishment-canada","https://www.cse-cst.gc.ca/en"],
+["Competition Bureau Canada","COBU","https://competition-bureau.canada.ca/en","https://competition-bureau.canada.ca/contact-information-centre","https://ised-isde.canada.ca/site/competition-bureau-canada/en/contact-competition-bureau-canada/media-relations"],
+["Competition Tribunal","","https://www.ct-tc.gc.ca/en/home.html","https://www.ct-tc.gc.ca/en/contact-us/contact-information.html","https://www.ct-tc.gc.ca/en/contact-us/contact-information.html"],
+["Conflict of Interest and Ethics Commissioner (Office of the)","OCIEC","https://ciec-ccie.parl.gc.ca/EN/Pages/default.aspx","https://www.ethicscanada.ca/en/contact-us","https://ciec-ccie.parl.gc.ca/en/media/Pages/default.aspx"],
+["Copyright Board Canada","CB","https://www.cb-cda.gc.ca/en","https://www.cb-cda.gc.ca/en/contact-us","https://www.cb-cda.gc.ca/contact/index-e.html"],
+["CORCAN","","/en/correctional-service/programs/corcan.html","/en/correctional-service/programs/corcan/contacts.html",""],
+["Corporations Canada","CC","","","https://ised-isde.canada.ca/site/media-room/en"],
+["Correctional Investigator (Office of the)","OCI","https://oci-bec.gc.ca/en","https://oci-bec.gc.ca/en/content/contact-us","https://oci-bec.gc.ca/en/index-eng.aspx"],
+["Correctional Service Canada","CSC","/en/correctional-service.html","/en/correctional-service/corporate/contact.html","/en/correctional-service/corporate/news-media/media-relations.html"],
+["Court Martial Appeal Court of Canada","CMAC","https://www.cmac-cacm.ca/en/home","https://www.cmac-cacm.ca/en/pages/contact-us",""],
+["Courts Administration Service","CAS","https://www.cas-satj.gc.ca/en/home","http://www.cas-satj.gc.ca/en/contact-us.shtml","https://www.cas-satj.gc.ca/en/contact-us.shtml"],
+["Criminal Intelligence Service Canada","CISC","","","https://www.rcmp-grc.gc.ca/cont/index-eng.htm"],
+["Crown-Indigenous Relations and Northern Affairs Canada","CIRNAC","/en/crown-indigenous-relations-northern-affairs.html","https://www.rcaanc-cirnac.gc.ca/eng/1603225519672/1603310558983","https://www.rcaanc-cirnac.gc.ca/eng/1603225519672/1603310558983#sec2"],
+["CUSMA Secretariat - Canadian Section","TCT","","","https://can-mex-usa-sec.org/canada/index.aspx?lang=eng"],
+["Defence Construction Canada","DCC","https://www.dcc-cdc.gc.ca/","https://www.dcc-cdc.gc.ca/contact","https://www.dcc-cdc.gc.ca/english/contact_us/"],
+["Defence Investment Agency","DIA","/en/defence-investment-agency.html","/en/public-services-procurement/corporate/contact-us.html","/en/public-services-procurement/corporate/media-relations-contacts.html"],
+["Defence Research and Development Canada","DRDC","/en/defence-research-development.html","/en/defence-research-development/corporate/contact-us.html","/en/defence-research-development/corporate/contact-us.html"],
+["Democratic Institutions","","/en/democratic-institutions.html","/en/democratic-institutions/corporate/contact-us.html","/en/democratic-institutions/corporate/contact-us.html"],
+["Depository Services Program","DSP","","","https://publications.gc.ca/site/eng/contact/contactUs.html"],
+["Destination Canada","DC","https://www.destinationcanada.com/en-ca","https://www.destinationcanada.com/en/offices-contacts","https://www.destinationcanada.com/en-ca/offices-contacts#contactus"],
+["Digital Museums Canada","DMC","https://www.digitalmuseums.ca/","https://www.digitalmuseums.ca/contact-us/","https://www.digitalmuseums.ca/contact-us/"],
+["Elections Canada","Elections","https://www.elections.ca/home.aspx","http://www.elections.ca/content.aspx?section=cont&document=index&lang=e","https://www.elections.ca/intro.asp?section=med&document=index&lang=e"],
+["Employment and Social Development Canada","ESDC","/en/employment-social-development.html","/en/employment-social-development/corporate/contact.html","/en/employment-social-development/corporate/contact/media-enquiries.html"],
+["Environment and Climate Change Canada","ECCC","/en/environment-climate-change.html","/en/environment-climate-change/corporate/contact.html","/en/environment-climate-change/corporate/contact.html"],
+["Environmental Protection Review Canada","EPRC","/en/environment-climate-change/services/canadian-environmental-protection-act-registry/review.html","",""],
+["Environmental Protection Tribunal of Canada","EPTC","https://www.eptc-tpec.gc.ca/en/index.html","https://www.eptc-tpec.gc.ca/en/contact/registry-office.asp","https://eptc-tpec.gc.ca/en/index.html"],
+["Export Development Canada","EDC","https://www.edc.ca/","https://www.edc.ca/en/contact-us.html","https://www.edc.ca/EN/About-Us/Contact-Us/Pages/default.aspx"],
+["Farm Credit Canada","FCC","https://www.fcc-fac.ca/en.html","https://www.fcc-fac.ca/en/about-fcc/contact","https://www.fcc-fac.ca/en/about-fcc/media-centre"],
+["Farm Products Council of Canada","FPCC","/en/farm-products-council.html","/en/farm-products-council/corporate/contact-us.html","/en/farm-products-council/corporate/contact-us.html"],
+["Federal Bridge Corporation","FBCL","https://federalbridge.ca/","https://federalbridge.ca/contact-us/","https://www.federalbridge.ca/contact-us/"],
+["Federal Court of Appeal","FCA","https://www.fca-caf.ca/en/home","https://www.fca-caf.ca/en/home","https://www.fca-caf.ca/en/pages/media/media-contact"],
+["Federal Court of Canada","FC","https://www.fct-cf.ca/en/home","https://www.fct-cf.gc.ca/en/pages/representing-yourself/contact-us","https://www.fct-cf.gc.ca/en/pages/media/media-inquiries#cont"],
+["Federal Economic Development Agency for Northern Ontario","FedNor","https://fednor.canada.ca/en","https://fednor.canada.ca/en/contact-us","https://fednor.canada.ca/en/contact-us/media-contacts"],
+["Federal Economic Development Agency for Southern Ontario","FedDev Ontario","https://feddev-ontario.canada.ca/en","https://feddev-ontario.canada.ca/en/contact-feddev-ontario","https://feddev-ontario.canada.ca/en/contact-feddev-ontario"],
+["Federal Ombudsperson for Victims Of Crime (Office of the)","OFOVC","/en/office-federal-ombudsperson-victims-crime.html","/en/office-federal-ombudsperson-victims-crime.html","https://www.victimsfirst.gc.ca/cont.html"],
+["Finance Canada (Department of)","FIN","/en/department-finance.html","/en/department-finance/corporate/contact-us.html","/en/department-finance/corporate/contact-us.html"],
+["Financial Consumer Agency of Canada","FCAC","/en/financial-consumer-agency.html","/en/financial-consumer-agency/corporate/contact-us.html","/en/financial-consumer-agency/corporate/contact-us/media-inquiries.html"],
+["Financial Transactions and Reports Analysis Centre of Canada","FINTRAC","https://fintrac-canafe.canada.ca/intro-eng","https://fintrac-canafe.canada.ca/contact-contactez/1-eng","https://fintrac-canafe.canada.ca/contact-contactez/1-eng#s4"],
+["Fisheries and Oceans Canada","DFO","https://www.dfo-mpo.gc.ca/index-eng.html","http://www.dfo-mpo.gc.ca/contact/index-eng.htm","https://www.dfo-mpo.gc.ca/contact/media-eng.html"],
+["Freshwater Fish Marketing Corporation","FFMC","http://www.freshwaterfish.com/","https://www.freshwaterfish.com/contact/","https://www.freshwaterfish.com/"],
+["Global Affairs Canada","GAC","https://international.canada.ca/en/global-affairs","https://international.canada.ca/en/global-affairs/corporate/contact","https://international.canada.ca/en/global-affairs/corporate/media-relations"],
+["Government of Canada Publications","","","","https://publications.gc.ca/site/eng/contact/contactUs.html"],
+["Governor General of Canada","OSGG","https://www.gg.ca/en/","https://www.gg.ca/en/contact-us/questions-comments","https://www.gg.ca/en/media/press-office"],
+["Great Lakes Pilotage Authority Canada","GLPA","https://www.glpa-apgl.com/","https://www.glpa-apgl.com/about/contact/","https://www.glpa-apgl.com/about/contact/"],
+["Hazardous Materials Information Review Commission","HMIRC","","","https://www.hc-sc.gc.ca/ahc-asc/media/contact/index-eng.php"],
+["Health Canada","HC","/en/health-canada.html","/en/health-canada/corporate/contact-us.html","/en/health-canada/news/media-room/media-relations.html"],
+["Historic Sites and Monuments Board of Canada","HSMBC","https://parks.canada.ca/culture/designation","https://parks.canada.ca/culture/designation/contact",""],
+["House of Commons","HoC","","","https://www.ourcommons.ca/en/contact-us"],
+["Housing, Infrastructure and Communities Canada","HICC","https://housing-infrastructure.canada.ca/index-eng.html","https://housing-infrastructure.canada.ca/contact/index-eng.html","https://www.infrastructure.gc.ca/contact/index-eng.html"],
+["Immigration and Refugee Board of Canada","IRB","/en/immigration-refugee.html","http://www.irb-cisr.gc.ca/Eng/contact/Pages/index.aspx","https://www.irb-cisr.gc.ca/Eng/NewsNouv/Pages/mediaRel.aspx"],
+["Immigration, Refugees and Citizenship Canada","IRCC","/en/immigration-refugees-citizenship.html","/en/immigration-refugees-citizenship/corporate/contact-ircc.html","https://www.cic.gc.ca/english/department/media/contacts.asp"],
+["Impact Assessment Agency of Canada","IAAC","/en/impact-assessment-agency.html","/en/impact-assessment-agency/corporate/contact.html","/en/impact-assessment-agency/news/media-room.html"],
+["Impact Canada","","https://impact.canada.ca/en","https://impact.canada.ca/en/contact",""],
+["Independent Review Panel for Defence Acquisition","IRPDA","/en/independent-review-panel-defence-acquisition.html","/en/department-national-defence/services/contact-us/dnd-public-inquiries.html",""],
+["Indian Oil and Gas Canada","","https://www.pgic-iogc.gc.ca/eng/1100110010002/1100110010005","http://www.pgic-iogc.gc.ca/eng/1299594984794/1299595262544","https://www.pgic-iogc.gc.ca/eng/1299594984794/1299595262544"],
+["Indian Residential Schools","","","","https://www.rcaanc-cirnac.gc.ca/eng/1603225519672/1603310558983#sec6"],
+["Indigenous Services Canada","ISC","/en/indigenous-services-canada.html","https://www.sac-isc.gc.ca/eng/1291132820288/1603310905799","https://www.sac-isc.gc.ca/eng/1291132820288/1603310905799#sec3"],
+["Industrial Technologies Office","ITO","https://ised-isde.canada.ca/site/industrial-technologies-office/en","https://ised-isde.canada.ca/site/ised/en/contact-innovation-science-and-economic-development-canada#from=Financing&situation=Industrial&pageid=E619-H00000",""],
+["Information Commissioner (Office of the)","OIC","https://www.oic-ci.gc.ca/en","https://www.oic-ci.gc.ca/en/contact-us","https://www.oic-ci.gc.ca/en/contact-us"],
+["Ingenium","","","","https://ingeniumcanada.org/"],
+["Innovation, Science and Economic Development Canada","ISED","https://ised-isde.canada.ca/site/ised/en","https://ised-isde.canada.ca/site/ised/en/contact-innovation-science-and-economic-development-canada","https://ised-isde.canada.ca/site/media-room/en"],
+["Integrated Threat Assessment Centre","ITAC","","","/en/security-intelligence-service/integrated-threat-assessment-centre.html"],
+["Intelligence Commissioner (Office of the)","","/en/intelligence-commissioner.html","/en/intelligence-commissioner/contactus.html","/en/intelligence-commissioner/contactus.html"],
+["Intergovernmental Affairs","IGA","/en/intergovernmental-affairs.html","/en/intergovernmental-affairs/corporate/contact-us.html","/en/intergovernmental-affairs/corporate/contact-us.html"],
+["International Development Research Centre","IDRC","https://idrc-crdi.ca/en","https://idrc-crdi.ca/en/contact-us","https://idrc-crdi.ca/en/news-and-events/media"],
+["International Joint Commission","IJC","","","https://www.ijc.org/en_/Contact_us"],
+["Invest in Canada","","","","https://www.investcanada.ca/contact"],
+["Jacques Cartier and Champlain Bridges","JCCBI","https://jacquescartierchamplain.ca/en/","https://jacquescartierchamplain.ca/en/contact-us/",""],
+["Judicial Compensation and Benefits Commission","","https://quadcom.gc.ca/en/","https://quadcom.gc.ca/en/contact-us/",""],
+["Junior Canadian Rangers","JCR","","","/en/department-national-defence/services/cadets-junior-canadian-rangers/cadets/contact-us.html"],
+["Justice Canada (Department of)","JUS","https://www.justice.gc.ca/eng/","http://www.justice.gc.ca/eng/contact/index.html","https://www.justice.gc.ca/eng/news-nouv/media.html"],
+["Labour Program","","/en/employment-social-development/corporate/portfolio/labour.html","/en/employment-social-development/services/labour-contact.html",""],
+["Laurentian Pilotage Authority Canada","LPA","https://www.pilotagestlaurent.gc.ca/en/index.html","http://www.pilotagestlaurent.gc.ca/en/contact-the-lpa.html","https://www.pilotagestlaurent.gc.ca/contactUs_e.asp"],
+["Law Commission of Canada","LCC","/en/law-commission-canada.html","/en/law-commission-canada/contact.html",""],
+["Leader of the Government in the House of Commons","","/en/leader-government-house-commons.html","/en/leader-government-house-commons/corporate/contact-us.html","/en/leader-government-house-commons/corporate/contact-us.html"],
+["Library and Archives Canada","LAC","/en/library-archives.html","/en/library-archives/corporate/contact-us.html","/en/library-archives/corporate/contact-us.html#a4"],
+["Major Projects Office","MPO","","","/en/privy-council/major-projects-office/contact-us.html"],
+["Management Advisory Board for the RCMP","MAB","/en/management-advisory-board-rcmp.html","",""],
+["Marine Atlantic","MarineAtlantic","https://www.marineatlantic.ca/","http://www.marineatlantic.ca/en/about-us/Contact-Us/",""],
+["Measurement Canada","MC","https://ised-isde.canada.ca/site/measurement-canada/en","https://ised-isde.canada.ca/site/ised/en/contact-innovation-science-and-economic-development-canada","https://ised-isde.canada.ca/site/media-room/en"],
+["Military Grievances External Review Committee","MGERC","/en/military-grievances-external-review.html","/en/military-grievances-external-review/corporate/contact-us.html","/en/military-grievances-external-review/corporate/contact-us.html"],
+["Military Police Complaints Commission of Canada","MPCC","/en/military-police-complaints.html","https://www.mpcc-cppm.gc.ca/help-aide/contact-eng.html","https://www.mpcc-cppm.gc.ca/help-aide/contact-eng.html#media"],
+["National Arts Centre","NAC","https://nac-cna.ca/en/","https://nac-cna.ca/en/contact","https://nac-cna.ca/en/media"],
+["National Battlefields Commission","NBC","/en/national-battlefields-commission.html","http://www.ccbn-nbc.gc.ca/en/contact-us/contact/","/en/national-battlefields-commission.html"],
+["National Capital Commission","NCC","https://ncc-ccn.gc.ca/","https://ncc-ccn.gc.ca/contact-us","https://ncc-ccn.gc.ca/contact-our-media-team"],
+["National Defence","DND","/en/department-national-defence.html","/en/department-national-defence/services/contact-us.html","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["National Film Board","NFB","/en/national-film-board.html","https://help.nfb.ca/contact-the-nfb/","https://mediaspace.nfb.ca/publicists/"],
+["National Gallery of Canada","NGC","https://www.gallery.ca/","https://www.gallery.ca/contact-us","https://www.gallery.ca/for-professionals/media"],
+["National Joint Council","NJC","","","https://www.njc-cnm.gc.ca/s19/en"],
+["National Microbiology Laboratory","NML","","","/en/health-canada/news/media-room/media-relations.html"],
+["National Research Council Canada","NRC","https://nrc.canada.ca/en","https://nrc.canada.ca/en/corporate/contact-us","https://www.nrc-cnrc.gc.ca/eng/contact/index.html"],
+["National Security and Intelligence Review Agency","NSIRA","https://nsira-ossnr.gc.ca/en/home/","https://nsira-ossnr.gc.ca/en/contact-us/","https://nsira-ossnr.gc.ca/en/contact-us/"],
+["National Seniors Council","","/en/national-seniors-council.html","/en/national-seniors-council/corporate/contact-us.html","/en/national-seniors-council/corporate/contact-us.html"],
+["Natural Resources Canada","NRCan","https://natural-resources.canada.ca/home","https://contact-contactez.nrcan-rncan.gc.ca/index.cfm?st=null&cat=-1&scat=-1&lang=eng","https://natural-resources.canada.ca/home/media-room/1505"],
+["Natural Sciences and Engineering Research Council of Canada","NSERC","https://nserc-crsng.canada.ca/en","http://www.nserc-crsng.gc.ca/ContactUs-ContactezNous/index_eng.asp","https://www.nserc-crsng.gc.ca/ContactUs-ContactezNous/ContactDirectory-RepertoiredeContact_eng.asp#Communications-Communications"],
+["New Frontiers in Research Fund","NFRF","","","https://www.sshrc-crsh.gc.ca/funding-financement/nfrf-fnfr/contact-coordonnees-eng.aspx"],
+["North American Agreement on Environmental Cooperation","NAAEC","","","https://www.cec.org/media/"],
+["Northern Pipeline Agency Canada","NPA","/en/northern-pipeline-agency.html","https://northern-pipeline.canada.ca/contact-eng",""],
+["Occupational Health and Safety Tribunal Canada","OHSTC","/en/occupational-health-and-safety-tribunal-canada.html","/en/occupational-health-and-safety-tribunal-canada.html",""],
+["Office of the Foreign Influence Commissioner of Canada","OFICC","/en/foreign-influence-commissioner.html","/en/foreign-influence-commissioner/contact-us.html","/en/foreign-influence-commissioner/contact-us.html"],
+["Old Port of Montréal Corporation Inc.","","","","https://www.oldportcorporation.com/"],
+["Ombudsman for the Department of National Defence and the Canadian Armed Forces (Office of the)","","/en/ombudsman-national-defence-forces.html","/en/ombudsman-national-defence-forces/contact.html","/en/ombudsman-national-defence-forces.html"],
+["One Canadian Economy","","","","/en/one-canadian-economy/corporate/contact-us.html"],
+["Pacific Economic Development Canada","PacifiCan","/en/pacific-economic-development.html","/en/pacific-economic-development/corporate/contact.html","/en/pacific-economic-development/corporate/contact/media.html"],
+["Pacific Pilotage Authority Canada","PPA","https://www.ppa.gc.ca/index","https://www.ppa.gc.ca/contact-us","https://www.ppa.gc.ca/contact-us"],
+["Panel on Research Ethics","PRE","","","https://ethics.gc.ca/eng/news-nouvelles.html"],
+["Parks Canada","PC","https://parks.canada.ca/index","https://parks.canada.ca/agence-agency/courriel-email","https://parks.canada.ca/agence-agency/courriel-email"],
+["Parliament of Canada","","https://www.parl.ca/?Language=E","https://lop.parl.ca/ContactUs/contact-us-e.html",""],
+["Parole Board of Canada","PBC","/en/parole-board.html","/en/parole-board/corporate/contact-information.html","/en/parole-board/corporate/media.html"],
+["Passport Program","PASSPORT","/en/immigration-refugees-citizenship/services/canadian-passports.html","/en/immigration-refugees-citizenship/services/canadian-passports/contact-passport-program.html","/en/immigration-refugees-citizenship/services/canadian-passports/contact-passport-program.html"],
+["Patented Medicine Prices Review Board Canada","PMPRB","/en/patented-medicine-prices-review.html","/en/patented-medicine-prices-review.html","/en/patented-medicine-prices-review/corporate/media-inquiries.html"],
+["Polar Knowledge Canada","POLAR","/en/polar-knowledge.html","/en/polar-knowledge/contactinformation.html","/en/polar-knowledge/contactinformation.html"],
+["Prairies Economic Development Canada","PrairiesCan","/en/prairies-economic-development.html","/en/prairies-economic-development/corporate/contact.html","/en/prairies-economic-development/corporate/contact/media.html"],
+["Prime Minister of Canada","","https://www.pm.gc.ca/en","https://pm.gc.ca/eng/connect","https://pm.gc.ca/eng/connect"],
+["Privacy Commissioner of Canada (Office of the)","OPC","https://www.priv.gc.ca/en/","https://www.priv.gc.ca/en/contact-the-opc/","https://www.priv.gc.ca/en/contact-the-opc/make-a-media-inquiry/"],
+["Privy Council Office","PCO","/en/privy-council.html","/en/privy-council/corporate/contact-us.html","/en/privy-council/corporate/contact-us.html#III"],
+["Procurement Ombud (Office of the)","OPO","/en/procurement-ombudsman.html","http://opo-boa.gc.ca/cn-cu-eng.html","https://opo-boa.gc.ca/nouvelles-news/nouvelles-news-eng.html#a2"],
+["Public Health Agency of Canada","PHAC","/en/public-health.html","/en/public-health/corporate/contact-us.html","/en/health-canada/news/media-room/media-relations.html"],
+["Public Prosecution Service of Canada","PPSC","https://www.ppsc-sppc.gc.ca/eng/index.html","http://www.ppsc-sppc.gc.ca/eng/cct/index.html","https://www.ppsc-sppc.gc.ca/eng/cct/index.html#s010"],
+["Public Safety Canada","PS","https://www.publicsafety.gc.ca/index-en.aspx","https://www.publicsafety.gc.ca/cnt/bt/cntct-en.aspx","https://www.publicsafety.gc.ca/cnt/bt/cntct-en.aspx#md"],
+["Public Sector Integrity Commissioner of Canada (Office of the)","PSIC","https://psic-ispc.gc.ca/","https://www.psic-ispc.gc.ca/en/office-coordinates","https://www.psic-ispc.gc.ca/en/office-coordinates"],
+["Public Sector Pension Investment Board","PSP Investments","https://www.investpsp.com/en/","https://www.investpsp.com/en/offices/","https://www.investpsp.com/en/news/"],
+["Public Servants Disclosure Protection Tribunal Canada","PSDPTC","https://www.psdpt-tpfd.gc.ca/home-en.html","https://www.psdpt-tpfd.gc.ca/Contact-en.html","https://www.psdpt-tpfd.gc.ca/Contact-en.html"],
+["Public Service Commission of Canada","PSC","/en/public-service-commission.html","/en/public-service-commission/corporate/about-us/contact-us.html","/en/public-service-commission/corporate/about-us/contact-us.html#N9"],
+["Public Service Labour Relations and Employment Board","PSLREB","https://pslreb-crtefp.gc.ca/en/","https://pslreb-crtefp.gc.ca/en/about-us/contact-us.html","https://pslreb-crtefp.gc.ca/en/about-us/contact-us.html"],
+["Public Service Pension and Benefits","","","","https://www.tpsgc-pwgsc.gc.ca/remuneration-compensation/services-pension-services/pension/cn-cu-eng.html"],
+["Public Services and Procurement Canada","PSPC","/en/public-services-procurement.html","/en/public-services-procurement/corporate/contact-us.html","/en/public-services-procurement/corporate/media-relations-contacts.html"],
+["Receiver General for Canada","RG","","","https://www.tpsgc-pwgsc.gc.ca/medias-media/rssrcs-cntcts-eng.html"],
+["Registry of the Specific Claims Tribunal of Canada","SCT","https://www.sct-trp.ca/","https://www.sct-trp.ca/en/tribunal/contact-us","https://www.sct-trp.ca/en/tribunal/contact-us"],
+["Research Support Fund","RSF","","","https://www.rsf-fsr.gc.ca/contact-coordonnees/contact-contactez-eng.aspx"],
+["Royal Canadian Air Force","RCAF","/en/air-force.html","/en/department-national-defence/services/contact-us.html","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["Royal Canadian Mint","Mint","https://www.mint.ca/en","http://www.mint.ca/store/mint/customer-service/contact-us-1100004","https://www.mint.ca/en/company/media-room"],
+["Royal Canadian Mounted Police","RCMP","https://rcmp.ca/en","https://rcmp.ca/en/contact-rcmp","https://rcmp.ca/en/news/rcmp-media-relations-offices"],
+["Royal Canadian Mounted Police External Review Committee","ERC","/en/rcmp-external-review-committee.html","/en/rcmp-external-review-committee/corporate/organization/contact.html","/en/rcmp-external-review-committee/corporate/organization/contact.html"],
+["Royal Canadian Navy","RCN","/en/navy.html","/en/department-national-defence/services/contact-us.html","/en/department-national-defence/services/contact-us/dnd-media-contact-list.html"],
+["Royal Military College of Canada","RMCC","https://www.rmc-cmr.ca/en","http://www.rmcc-cmrc.ca/en/director-support-services-wing/contact-rmcc",""],
+["Secretariat of the National Security and Intelligence Committee of Parliamentarians","NSICOP","/en/secretariat-national-security-intelligence-committee-parliamentarians.html","/en/secretariat-national-security-intelligence-committee-parliamentarians/corporate/contact-us.html","/en/secretariat-national-security-intelligence-committee-parliamentarians/corporate/contact-us.html"],
+["Senate of Canada","","","","https://sencanada.ca/en/media-centre/"],
+["Service Canada","SC","/en/employment-social-development/corporate/portfolio/service-canada.html","/en/employment-social-development/corporate/contact.html","/en/employment-social-development/corporate/contact/media-enquiries.html"],
+["Shared Services Canada","SSC","/en/shared-services.html","/en/shared-services/corporate/contact-us.html","/en/shared-services/corporate/contact-us.html"],
+["Ship and Rail Compensation Canada","","","","https://ship-rail.gc.ca/corporate/contact-us"],
+["Social Sciences and Humanities Research Council of Canada","SSHRC","https://sshrc-crsh.canada.ca/en.aspx","http://www.sshrc-crsh.gc.ca/contact_us-contactez_nous/index-eng.aspx","https://sshrc-crsh.canada.ca/en/news.aspx"],
+["Social Security Tribunal of Canada","SST","https://sst-tss.gc.ca/en","https://www.sst-tss.gc.ca/en/contact-us/ways-contact-social-security-tribunal","https://www.sst-tss.gc.ca/en/contact-us/ways-contact-social-security-tribunal#id6"],
+["Species at Risk Public Registry","","","","/en/environment-climate-change/services/species-risk-act-accord-funding/programs-activities-contact-us.html"],
+["Standards Council of Canada","SCC-CCN","https://scc-ccn.ca/","https://scc-ccn.ca/about-us/contact-us","https://www.scc.ca/en/contact-us"],
+["Statistics Canada","StatCan","https://www.statcan.gc.ca/eng/start","http://www.statcan.gc.ca/eng/reference/refcentre/index","https://www.statcan.gc.ca/dai-quo/info1-eng.htm"],
+["Superintendent of Bankruptcy Canada (Office of the)","OSB","https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en","https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/about-osb/make-enquiry","https://www.ic.gc.ca/eic/site/icgc.nsf/eng/h_07026.html"],
+["Superintendent of Financial Institutions Canada (Office of the)","OSFI","https://www.osfi-bsif.gc.ca/en","https://www.osfi-bsif.gc.ca/en/contact-us","https://www.osfi-bsif.gc.ca/Eng/osfi-bsif/Pages/cu-cn.aspx"],
+["Supreme Court of Canada","SCC","https://www.scc-csc.ca/home-accueil/","https://www.scc-csc.ca/contact/","https://www.scc-csc.gc.ca/contact/info-eng.aspx"],
+["Tax Court of Canada","TCC","https://www.tcc-cci.ca/en/home","https://www.tcc-cci.ca/en/home/contact-us","https://www.tcc-cci.gc.ca/en/pages/media/media-inquiries"],
+["Taxpayers' Ombudsperson (Office of the)","OTO","/en/taxpayers-ombudsperson.html","/en/taxpayers-ombudsperson/corporate/general-enquiries.html","/en/taxpayers-ombudsperson/corporate/media-relations.html"],
+["Telefilm Canada","","https://telefilm.ca/en/?q=en","https://telefilm.ca/en/who-we-are/contact-us","https://telefilm.ca/en/contact-us"],
+["Translation Bureau","","/en/translation-bureau.html","/en/translation-bureau/contact.html","/en/public-services-procurement/corporate/media-relations-contacts.html"],
+["Transport Canada","TC","https://tc.canada.ca/en","https://tc.canada.ca/en/corporate-services/contact-transport-canada","https://tc.canada.ca/en/media-contacts"],
+["Transportation Appeal Tribunal of Canada","TATC","https://www.tatc.gc.ca/en","https://www.tatc.gc.ca/en/home.html","https://www.tatc.gc.ca/en/home.html"],
+["Transportation Safety Board of Canada","TSB","/en/transportation-safety-board.html","https://www.bst.gc.ca/eng/contactez-contact/index.html","https://www.tsb.gc.ca/eng/medias-media/contact.html"],
+["Treasury Board of Canada Secretariat","TBS","/en/treasury-board-secretariat.html","/en/treasury-board-secretariat/corporate/contact.html","/en/treasury-board-secretariat/corporate/contact.html#toc03"],
+["Unclaimed Properties Office","UPO","","","https://www.unclaimedproperties.bankofcanada.ca/app/contact-us"],
+["Veterans Affairs Canada","VAC","https://www.veterans.gc.ca/eng","https://www.veterans.gc.ca/en/contact-us","https://www.veterans.gc.ca/eng/about-vac/news-media"],
+["Veterans Review and Appeal Board","VRAB","https://vrab-tacra.gc.ca/en","https://vrab-tacra.gc.ca/en/contact-us/contact-board","https://vrab-tacra.gc.ca/en/contact-us/contact-media-enquiries"],
+["Veterans' Ombudsman (Office of the)","","https://ombudsman-veterans.gc.ca/en","https://ombudsman-veterans.gc.ca/en/contact-us",""],
+["VIA Rail Canada","VIA Rail","https://www.viarail.ca/en","http://www.viarail.ca/en/contact-us","https://www.viarail.ca/en/about-via-rail/media-room/media-contacts"],
+["Windsor-Detroit Bridge Authority","WDBA","https://gordiehoweinternationalbridge.com/energy-sources-at-the-us-port-of-entry-egle-permit-to-install/","https://www.gordiehoweinternationalbridge.com/en/contact",""],
+["Women and Gender Equality Canada","WAGE","/en/women-gender-equality.html","/en/women-gender-equality/contact-us.html","https://women-gender-equality.canada.ca/en/contact-us.html"],
+["Youth","YOUTH","/en/youth.html","/en/youth/services/engagement.html",""]
+  ];
+
+  // Source: canada.ca/en/government/sign-in-online-account.html (all 93 rows). [account, department(s), url]
+  var ACCOUNTS = [
+["Canadian Export Reporting System","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/services/export/portal-portail/menu-eng.html"],
+["CARM Client Portal - CBSA Assessment and Revenue Management","Canada Border Services Agency (CBSA)","https://ccp-pcc.cbsa-asfc.cloud-nuage.canada.ca/en/homepage"],
+["My Account (taxes)","Canada Revenue Agency (CRA)","/en/revenue-agency/services/e-services/cra-login-services.html"],
+["My Business Account (taxes)","Canada Revenue Agency (CRA)","/en/revenue-agency/services/e-services/cra-login-services.html"],
+["My CFIA","Canadian Food Inspection Agency (CFIA)","https://inspection.canada.ca/en/about-cfia/my-cfia-account"],
+["Represent a Client (taxes)","Canada Revenue Agency (CRA)","/en/revenue-agency/services/e-services/cra-login-services.html"],
+["My Service Canada Account (MSCA)","Service Canada (SC)","/en/employment-social-development/services/my-account.html"],
+["EI Internet Reporting Service","Service Canada (SC)","https://srv265.hrdc-drhc.gc.ca/interdec/ouverturedesession-login/ouverturedesession-login.aspx?lang=eng"],
+["My VAC account","Veterans Affairs Canada (VAC)","https://mva-mda.vac-acc.gc.ca/pub/mva_7_24_1?v=2017.2.0.v9"],
+["HICC Funding Portal (Housing, Infrastructure and Communities Canada)","Housing, Infrastructure and Communities Canada (HICC)","https://infrastructure-applicant.canada.ca/en/"],
+["MyGCPay","Public Services and Procurement Canada (PSPC)","/en/public-services-procurement/services/pay-pension/pay-administration/pay-centre-resources/mygcpay.html"],
+["National Student Loans Service Centre (NSLSC)","Employment and Social Development Canada (ESDC)","https://protege-secure.csnpe-nslsc.canada.ca/en/public/sign-in-method"],
+["Young Canada Works","Canadian Heritage (PCH)","https://young-canada-works.canada.ca/Account/Login"],
+["Record of Employment on the Web (ROE Web)","Service Canada (SC)","/en/employment-social-development/programs/ei/ei-list/ei-roe/access-roe.html"],
+["Job Bank for Employers","Employment and Social Development Canada (ESDC)","https://employer.jobbank.gc.ca/employer/"],
+["eManifest portal","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/prog/manif/portal-portail/menu-eng.html"],
+["Nexus Trusted Traveller Program","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/services/travel-voyage/prog/nexus/menu-eng.html"],
+["My Trade Commissioner Services (MY TCS) account","Global Affairs Canada (GAC)","https://www.tradecommissioner.gc.ca/en/mytcs-registration.html"],
+["Registration of Canadians Abroad","Global Affairs Canada (GAC)","https://travel.gc.ca/travelling/registration"],
+["International scholarships","Global Affairs Canada (GAC)","https://www.educanada.ca/scholarships-bourses/app/apply-scholarships-postuler-bourses.aspx?lang=eng"],
+["Partners@International","Global Affairs Canada (GAC)","https://www.international.gc.ca/world-monde/funding-financement/partners_international-partenaires_international.aspx?lang=eng"],
+["Employer Portal: International Mobility Program","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/corporate/partners-service-providers/employer-portal.html"],
+["IRCC Portal for authorized paid representatives","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/corporate/partners-service-providers/authorized-paid-representatives-portal.html"],
+["IRCC portal for provinces and territories","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/corporate/partners-service-providers/provinces-territories-portal.html"],
+["IRCC provincial and territorial public health authority portal","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/corporate/partners-service-providers/provincial-territorial-public-health-authority-portal.html"],
+["IRCC designated learning institution portal","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/corporate/partners-service-providers/dli-portal.html"],
+["My CRTC account","Canadian Radio-television and Telecommunications Commission (CRTC)","https://crtc.gc.ca/eng/forms/form_index.htm"],
+["My Library and Archives account","Library and Archives Canada (LAC)","https://compte-account.bac-lac.gc.ca/eng/home/index"],
+["Social Sciences and Humanities Research Council web-based forms: registration and logon","Social Sciences and Humanities Research Council (SSHRC)","https://webapps.nserc.ca/SSHRC/faces/logon.jsp"],
+["Parks Canada Reservation Service","Parks Canada (PC)","https://reservation.pc.gc.ca/"],
+["Bankruptcy and Insolvency Records Search","Office of the Superintendent of Bankruptcy (OSB)","https://www.ic.gc.ca/app/scr/bsf-osb/ins/login.html?lang=eng"],
+["Governor in Council appointment opportunities","Privy Council Office (PCO)","/en/privy-council/topics/appointments/governor-council.html"],
+["Single Window Information Manager (SWIM)","Environment and Climate Change Canada (ECCC)","https://ec.ss.ec.gc.ca/en/cs"],
+["The Victims Portal","Correctional Service of Canada (CSC) and the Parole Board of Canada (PBC)","https://victimsportal-portailvictimes.csc-scc.gc.ca/Main/Home"],
+["Access Grants and Contributions Online Services","Employment and Social Development Canada (ESDC) and Service Canada (SC)","/en/employment-social-development/services/funding/gcos.html"],
+["NSERC research portal","Natural Sciences and Engineering Research Council of Canada (NSERC)","https://portal-portail.nserc-crsng.gc.ca/s/login.aspx"],
+["ACOA Direct","Atlantic Canada Opportunities Agency (ACOA)","https://acoa-apeca.canada.ca/en"],
+["Milk Ingredients Reporting System (MIRS)","Canadian Dairy Commission (CDC)","https://www.cdc-ccl.ca/en/node/982"],
+["Grain company licences","Canadian Grain Commission (CGC)","https://www.grainscanada.gc.ca/application/raul-rmjl/login-connectezvous-eng"],
+["Data Gateway","Department of Employment and Social Development (ESDC)","https://srv115.services.gc.ca/contactus-contacteznous.aspx?GoCTemplateCulture=en-CA&prg=HOIR"],
+["Drone management portal","Transport Canada (TC)","https://tc.canada.ca/en/aviation/drone-safety/drone-management-portal?redirect=/eng/register-drone/list"],
+["Greener homes portal","Natural Resources Canada (NRCan)","https://gc.auth.canada.ca/auth/gceab/p/l/authenticate?reqId=1709488920ac719590ff5c1dc9a018bf"],
+["Indigenous Services Canada - Service Portal","Crown-Indigenous Relations and Northern Affairs Canada (CIRNAC)","https://www.sac-isc.gc.ca/eng/1100100033778/1531401562673"],
+["Corporations Canada - Online Filing Centre","Innovation, Science and Economic Development Canada (ISED)","https://ised-isde.canada.ca/cc/lgcy/hm.html?locale=en_CA"],
+["My ISED Account","Innovation, Science and Economic Development Canada (ISED)","https://ised-isde.canada.ca/site/idm/en"],
+["NRCan eServices Portal","Natural Resources Canada (NRCan)","https://eservices.nrcan-rncan.gc.ca/web/epp-ppe/login-connexion?goto=https%3A%2F%2Feservices.nrcan-rncan.gc.ca%2Fpriv%2Fepp-ppe%2Fhome-accueil%3Freset%3Dtrue"],
+["Buy and Sell: Supplier Registration Information","Public Services and Procurement Canada (PSPC)","https://canadabuys.canada.ca/en/getting-started/preparing-sell-government/how-register-your-business"],
+["Centralized professional services ePortal","Public Services and Procurement Canada (PSPC)","https://www.tpsgc-pwgsc.gc.ca/app-acq/spc-cps/spc-cps-eng.html"],
+["GCSurplus / GCMil / GCTransfer","Public Services and Procurement Canada (PSPC)","https://www.gcsurplus.ca/mn-eng.cfm?snc=hm"],
+["Canadian Common CV","Natural Sciences and Engineering Research Council (NSERC)","https://ccv-cvc.ca/loginresearcher-eng.frm"],
+["Financial Data Submission and Reconciliation","Natural Sciences and Engineering Research Council (NSERC)","https://eservices.nserc-crsng.gc.ca/fdsr-prdf/Public/Login.aspx"],
+["Procure to Pay (P2P) Portal","Shared Services Canada (SSC)","https://sscp2pspc.ssc-spc.gc.ca/page.aspx/en/usr/login?ReturnUrl=%2fpage.aspx%2fen%2fbuy%2fhome"],
+["My StatCan","Statistics Canada (StatCan)","https://www.statcan.gc.ca/msc/en/mystatcan/login"],
+["Advance Declaration","Canada Border Services Agency (CBSA)","/en/border-services-agency/services/arrivecan.html"],
+["My Case","Immigration and Refugee Board of Canada (IRB)","https://mycase-mondossier.irb-cisr.canada.ca/en-US/"],
+["Cannabis Tracking and Licensing System (CTLS)","Health Canada (HC)","https://ers-auth-ser.hc-sc.gc.ca/auth/Login?GAURI=https://ctls-sscdl.hc-sc.gc.ca/&Template=CSP-SDJ_eng"],
+["Citizenship application","Immigration, Refugees and Citizenship Canada (IRCC)","https://citapply-citdemande.apps.cic.gc.ca/en/landing"],
+["Labour Electronic Access Form (LEAF)","Department of Employment and Social Development (ESDC)","/en/employment-social-development/services/health-safety/workplace-safety/submit-employer-hazardous-report.html"],
+["Trusted Trader","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/prog/tt-nf/portal-portail-eng.html"],
+["MyCGC","Canadian Grain Commission (CGC)","https://grainscanada.gc.ca/application/my-cgc/"],
+["CHS Digital data portal","Fisheries and Oceans Canada (DFO)","https://inter-l03.dfo-mpo.gc.ca/registry-registre/"],
+["Canadian Science Advisory Secretariat (CSAS) Registry for External Science Experts","Fisheries and Oceans Canada (DFO)","https://inter-j02.dfo-mpo.gc.ca/rese/"],
+["BioChem Query","Fisheries and Oceans Canada (DFO)","https://inter-j02.dfo-mpo.gc.ca/bcq-bcr/home-accueil?lang=eng"],
+["Fishing gear reporting system","Fisheries and Oceans Canada (DFO)","https://gg-ef.dfo-mpo.gc.ca/en"],
+["National Online Licensing System","Fisheries and Oceans Canada (DFO)","https://www.dfo-mpo.gc.ca/fisheries-peches/sdc-cps/licence-permis-eng.html"],
+["Fisheries Certificate System","Fisheries and Oceans Canada (DFO)","https://fcs-scp.dfo-mpo.gc.ca/fcsweb/IntroPage-en.aspx"],
+["Canadian Impact Assessment Agency Registry","Impact Assessment Agency of Canada (IAAC)","https://www.iaac-aeic.gc.ca/050/evaluations/identification/conditions?culture=en-CA"],
+["NRCan Funding Portal","Natural Resources Canada (NRCan)","https://nrcan-funding-financement-rncan.canada.ca/en/"],
+["Canadian travel number","Public Safety Canada (PS)","https://www.publicsafety.gc.ca/cnt/ntnl-scrt/cntr-trrrsm/pssngr-prtct/cndn-trvl-nmbr/index-en.aspx"],
+["Firearms business web services","Royal Canadian Mounted Police (RCMP)","https://rcmp.ca/en/firearms/business-web-services"],
+["Firearms Police and Public Agency web services","Royal Canadian Mounted Police (RCMP)","https://rcmp.ca/en/firearms/police-and-public-agencies-web-services"],
+["Transport Canada grants and contributions (GCMS)","Transport Canada (TC)","https://tc.canada.ca/en/programs/funding-programs"],
+["VAC Healthshare","Veterans Affairs Canada (VAC)","https://healthshare-partagesante.vac-acc.gc.ca/healthshare/signin"],
+["Firearms individual web services","Royal Canadian Mounted Police (RCMP)","https://rcmp.ca/en/firearms/individual-web-services"],
+["CAVCO Online","Canadian Heritage (PCH)","https://sc-gc.pch.gc.ca/portalo/#/landing?LangId=2"],
+["Canadian Heritage Online","Canadian Heritage (PCH)","https://app.pch.gc.ca/application/formulaires-forms/pch/promo/1.app?lang=en"],
+["Canadian Heritage Funding Portal","Canadian Heritage (PCH)","https://pch-financement-funding.canada.ca/en-CA/"],
+["ATIP Request Service","Treasury Board of Canada Secretariat (TBS)","https://atip-aiprp.tbs-sct.gc.ca/en/Home/Privacy"],
+["Canadian Armed Forces jobs","Department of National Defence (DND)","https://forces.ca/en/apply-now/"],
+["Earth Observation Data Management System (EODMS)","Natural Resources Canada (NRCan)","https://www.eodms-sgdot.nrcan-rncan.gc.ca/index-en.html"],
+["GCcampus","Canada School of Public Service (CSPS)","https://auth.csps-efpc.gc.ca/auth/realms/lp/protocol/openid-connect/auth?client_id=lp-idm&redirect_uri=https%3A%2F%2Fidm.csps-efpc.gc.ca%2Fen%2Fauth%2Fcallback&scope=openid+email&response_type=code&state=D6317WHogD7vru5q7MmzsSZNdbofWlcM9O3AhMKm&ui_locales=en"],
+["Independent Advisory Board for Senate Appointments","Privy Council Office (PCO)","/en/campaign/independent-advisory-board-for-senate-appointments/how-to-apply.html"],
+["Sign in to your IRCC account","Immigration, Refugees and Citizenship Canada (IRCC)","/en/immigration-refugees-citizenship/services/application/ircc-accounts.html"],
+["Job Bank for Job Seekers","Employment and Social Development Canada (ESDC)","https://www.jobbank.gc.ca/match"],
+["My AAFC Account","Agriculture and Agri-Food Canada (AAFC)","https://agriculture.canada.ca/en/agricultural-programs-and-services/online-services-sign/my-aafc-account-online-services-agriinvest-agristability"],
+["NSERC on-line system","Natural Sciences and Engineering Research Council of Canada (NSERC)","https://www.nserc-crsng.gc.ca/OnlineServices-ServicesEnLigne/Index_eng.asp"],
+["PrairiesCan and PacifiCan Portal","Prairies Economic Development Canada (PrairiesCan) and Pacific Economic Development Canada (PacifiCan)","https://pacifican.prairiescan.gc.ca/en-CA/"],
+["Regulatory Services Platform","Environment and Climate Change Canada (ECCC)","https://psr-rsp.ec.gc.ca/en/select-instance"],
+["ResearchNet","Canadian Institutes of Health Research (CIHR)","https://www.researchnet-recherchenet.ca/rnetsso/ssologin?language=en"],
+["Trademarks e-Filing service","Canadian Intellectual Property Office (CIPO)","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/trademarks/file-new-or-amended-trademark-or-certification-mark-application"],
+["Canadian Patent e-Filing service","Canadian Intellectual Property Office (CIPO)","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/patents/patent-application-and-examination/file-canadian-patent-application-get-filing-date"],
+["Copyright e-Filing service","Canadian Intellectual Property Office (CIPO)","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/copyright/registration-copyright-filing-online"],
+["Industrial design e-Filing service","Canadian Intellectual Property Office (CIPO)","https://ised-isde.canada.ca/site/canadian-intellectual-property-office/en/industrial-designs/file-or-amend-application-online"]
+  ];
+
+
+  /* ---------- Helpers ---------- */
+  function url(u) { return !u ? "" : (u.charAt(0) === "/" ? "https://www.canada.ca" + u : u); }
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function link(text, href, label, cls) {
+    var a = el("a", { href: url(href) }, text);
+    if (label) a.setAttribute("aria-label", label);
+    if (cls) a.className = cls;
+    return a;
+  }
+  function none(label) {
+    var s = el("span", { "class": "none" });
+    s.appendChild(el("span", { "aria-hidden": "true" }, "—"));
+    s.appendChild(el("span", { "class": "sr-only" }, label));
+    return s;
+  }
+  function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+
+  /* ---------- Doors: tabs (wide) / accordion (narrow) ---------- */
+  var IDS = ["sign-in", "find-a-service", "contact-us"];
+  var tabs = IDS.map(function (id) { return document.getElementById("tab-" + id); });
+  var accs = IDS.map(function (id) { return document.getElementById("acc-" + id); });
+  var panels = IDS.map(function (id) { return document.getElementById("panel-" + id); });
+  var wide = window.matchMedia("(min-width: 48em)");
+  var active = "sign-in";
+  var open = { "sign-in": true };
+
+  function render() {
+    var isWide = wide.matches;
+    IDS.forEach(function (id, i) {
+      var on = id === active;
+      tabs[i].setAttribute("aria-selected", String(on));
+      tabs[i].tabIndex = on ? 0 : -1;
+      accs[i].setAttribute("aria-expanded", String(!!open[id]));
+      var p = panels[i];
+      if (isWide) {
+        p.setAttribute("role", "tabpanel");
+        p.setAttribute("aria-labelledby", "tab-" + id);
+        p.tabIndex = 0;
+        p.hidden = !on;
+      } else {
+        p.removeAttribute("role");
+        p.setAttribute("aria-labelledby", "acc-" + id);
+        p.removeAttribute("tabindex");
+        p.hidden = !open[id];
+      }
+    });
+  }
+  function select(id, opts) {
+    if (IDS.indexOf(id) < 0) return;
+    active = id;
+    open = {}; open[id] = true;
+    render();
+    if (opts && opts.updateHash) history.replaceState(null, "", "#" + id);
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { select(t.dataset.target, { updateHash: true }); });
+  });
+  document.querySelector(".tablist").addEventListener("keydown", function (e) {
+    var i = IDS.indexOf(active), n = null;
+    if (e.key === "ArrowRight") n = (i + 1) % IDS.length;
+    else if (e.key === "ArrowLeft") n = (i - 1 + IDS.length) % IDS.length;
+    else if (e.key === "Home") n = 0;
+    else if (e.key === "End") n = IDS.length - 1;
+    if (n === null) return;
+    e.preventDefault();
+    select(IDS[n], { updateHash: true });
+    tabs[n].focus();
+  });
+  accs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.dataset.target;
+      open[id] = !open[id];
+      if (open[id]) { active = id; history.replaceState(null, "", "#" + id); }
+      render();
+    });
+  });
+  wide.addEventListener("change", function () {
+    if (wide.matches && !open[active]) {
+      var firstOpen = IDS.filter(function (id) { return open[id]; })[0];
+      if (firstOpen) active = firstOpen;
+    }
+    if (!wide.matches) { open = {}; open[active] = true; }
+    render();
+  });
+  // Deep links: #sign-in, #find-a-service, #contact-us
+  function fromHash(scroll) {
+    var id = location.hash.replace("#", "");
+    if (IDS.indexOf(id) < 0) return;
+    select(id);
+    if (scroll) document.getElementById("doors").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  window.addEventListener("hashchange", function () { fromHash(true); });
+  fromHash(false);
+  render();
+
+
+  /* ---------- Problems found on the live pages ---------- */
+  var SRC = {
+    signin: ["Sign in to an account", "https://www.canada.ca/en/government/sign-in-online-account.html"],
+    dept: ["Departments and agencies", "https://www.canada.ca/en/government/dept.html"],
+    contact: ["Contacts", "https://www.canada.ca/en/contact.html"],
+    media: ["Media contacts", "https://www.canada.ca/en/news/media-contacts.html"]
+  };
+  // kind: "acct" (keyed by account name) or "org" (keyed by organization name); col: where the * shows
+  var ISSUES = [
+    { kind: "acct", key: "GCcampus", col: "name", src: "signin", text: "The link is a one-time sign-in address with an expired session code (state=…), not a stable sign-in page." },
+    { kind: "acct", key: "Greener homes portal", col: "name", src: "signin", text: "The link includes a session-specific request ID (reqId=…), so it may expire or fail." },
+    { kind: "acct", key: "Data Gateway", col: "name", src: "signin", text: "The link goes to a \u201ccontact us\u201d form, not a sign-in page." },
+    { kind: "acct", key: "Canadian travel number", col: "dept", src: "signin", text: "The department is listed as \u201cPublic Safety Canada (PSC)\u201d. PSC is the Public Service Commission; Public Safety Canada is PS." },
+    { kind: "acct", key: "Bankruptcy and Insolvency Records Search", col: "dept", src: "signin", text: "The department is misspelled \u201cOffice of the Superintendant of Bankruptcy\u201d." },
+    { kind: "acct", key: "Corporations Canada - Online Filing Centre", col: "dept", src: "signin", text: "The department is named \u201cInnovation, Science and Development Canada\u201d. The correct name is Innovation, Science and Economic Development Canada." },
+    { kind: "acct", key: "My ISED Account", col: "dept", src: "signin", text: "The department is named \u201cInnovation, Science and Development Canada\u201d. The correct name is Innovation, Science and Economic Development Canada." },
+    { kind: "acct", key: "PrairiesCan and PacifiCan Portal", col: "dept", src: "signin", text: "Only Prairies Economic Development Canada is listed, with \u201c(PrairiesCan and PacifiCan)\u201d as its abbreviation. PacifiCan is a separate department." },
+    { kind: "org", key: "Windsor-Detroit Bridge Authority", col: "site", src: "dept", text: "The website link goes to an article about energy sources at the U.S. port of entry, not the authority\u2019s home page." },
+    { kind: "org", key: "Environmental Protection Review Canada", col: "name", src: "contact", text: "Listed on Departments and agencies, but has no contact or media relations link on the Contacts or Media contacts pages." },
+    { kind: "org", key: "Management Advisory Board for the RCMP", col: "name", src: "contact", text: "Listed on Departments and agencies, but has no contact or media relations link on the Contacts or Media contacts pages." },
+    { kind: "org", key: "Intelligence Commissioner (Office of the)", col: "name", src: "dept", text: "Misspelled \u201cIntelligence Commissoner\u201d." },
+    { kind: "org", key: "Natural Sciences and Engineering Research Council of Canada", col: "name", src: "dept", text: "Named \u201cNatural Sciences and Engineering Research Canada\u201d (missing \u201cCouncil of\u201d)." },
+    { kind: "org", key: "Service Canada", col: "name", src: "dept", text: "Abbreviated \u201cServCan\u201d here, but \u201cSC\u201d on the Sign in to an account page." },
+    { kind: "org", key: "Elections Canada", col: "media", src: "media", text: "The link\u2019s \u201c&\u201d characters are stored as \u201c&amp;\u201d in the page\u2019s data, which likely breaks the link." },
+    { kind: "org", key: "Bank of Canada Museum", col: "contact", src: "contact", text: "The contact link ends in \u201c?page_moved=1\u201d, so it points to a page that has moved." }
+  ];
+  // Found automatically: contact or media links that are the same page as the website link
+  function same(a, b) { var f = function (u) { return url(u).toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }; return a && b && f(a) === f(b); }
+  ORGS.forEach(function (o) {
+    if (same(o[3], o[2])) ISSUES.push({ kind: "org", key: o[0], col: "contact", src: "contact", text: "The contact link goes to the same page as the website link, so there\u2019s no separate contact page." });
+    if (same(o[4], o[2])) ISSUES.push({ kind: "org", key: o[0], col: "media", src: "media", text: "The media relations link goes to the same page as the website link, so there\u2019s no separate media page." });
+  });
+  ISSUES.forEach(function (x, i) { x.id = "issue-" + (i + 1); x.n = i + 1; });
+  function issuesFor(kind, key, col) {
+    return ISSUES.filter(function (x) { return x.kind === kind && x.key === key && x.col === col; });
+  }
+  function flags(kind, key, col) {
+    var frag = document.createDocumentFragment();
+    issuesFor(kind, key, col).forEach(function (x) {
+      var a = el("a", { "class": "flag", href: "#" + x.id, title: "Problem " + x.n + ": " + x.text });
+      a.appendChild(el("span", { "aria-hidden": "true" }, "*"));
+      a.appendChild(el("span", { "class": "sr-only" }, "Problem " + x.n + " on the live page: " + x.text));
+      frag.appendChild(a);
+    });
+    return frag;
+  }
+
+  /* ---------- All online accounts ---------- */
+  // Department text like "A (X) and B (Y)" -> [{name:"A", abbr:"X"}, {name:"B", abbr:"Y"}]
+  function depts(text) {
+    var out = [], re = /([^()]+?)\s*\(([^)]+)\)/g, m;
+    while ((m = re.exec(text))) out.push({ name: m[1].replace(/^\s*(and\s+)?(the\s+)?/i, "").trim(), abbr: m[2].trim() });
+    return out.length ? out : [{ name: text, abbr: text }];
+  }
+  ACCOUNTS.forEach(function (a) { a.d = depts(a[1]); });
+
+  var aq = document.getElementById("acct-q");
+  var ad = document.getElementById("acct-dept");
+  var aRows = document.getElementById("acct-rows");
+  var aCount = document.getElementById("acct-count");
+  var aMore = document.getElementById("acct-more");
+  var LIMIT = 10, showAll = false;
+
+  var deptName = {};
+  ACCOUNTS.forEach(function (a) { a.d.forEach(function (d) { if (!deptName[d.abbr]) deptName[d.abbr] = d.name; }); });
+  Object.keys(deptName)
+    .sort(function (x, y) { return deptName[x].localeCompare(deptName[y]); })
+    .forEach(function (k) { ad.appendChild(el("option", { value: k }, deptName[k] + " (" + k + ")")); });
+  document.getElementById("acct-total").textContent = ACCOUNTS.length;
+
+  function renderAccounts() {
+    var q = norm(aq.value.trim()), dept = ad.value;
+    var hits = ACCOUNTS.filter(function (a) {
+      if (dept && !a.d.some(function (d) { return d.abbr === dept; })) return false;
+      return !q || norm(a[0] + " " + a[1]).indexOf(q) >= 0;
+    }).sort(function (x, y) { return x[0].localeCompare(y[0]); });
+    var shown = showAll ? hits : hits.slice(0, LIMIT);
+    aRows.textContent = "";
+    shown.forEach(function (a) {
+      var tr = el("tr");
+      var td1 = el("td"); td1.appendChild(link(a[0], a[2])); td1.appendChild(flags("acct", a[0], "name")); tr.appendChild(td1);
+      var td2 = el("td");
+      a.d.forEach(function (d, i) {
+        if (i) td2.appendChild(document.createTextNode(", "));
+        td2.appendChild(el("abbr", { title: d.name }, d.abbr));
+      });
+      td2.appendChild(flags("acct", a[0], "dept"));
+      tr.appendChild(td2);
+      aRows.appendChild(tr);
+    });
+    if (!hits.length) {
+      var tr = el("tr"); tr.appendChild(el("td", { colspan: "2" }, "No accounts match. Try a department abbreviation, like CBSA."));
+      aRows.appendChild(tr);
+    }
+    aCount.textContent = hits.length
+      ? "Showing " + shown.length + " of " + hits.length + " account" + (hits.length === 1 ? "" : "s") + "."
+      : "0 accounts found.";
+    aMore.hidden = hits.length <= LIMIT;
+    aMore.textContent = showAll ? "Show fewer" : "Show all " + hits.length + " accounts";
+  }
+  aq.addEventListener("input", function () { showAll = false; renderAccounts(); });
+  ad.addEventListener("change", function () { showAll = false; renderAccounts(); });
+  aMore.addEventListener("click", function () { showAll = !showAll; renderAccounts(); });
+  renderAccounts();
+
+  /* ---------- Department directory ---------- */
+  var oq = document.getElementById("org-q");
+  var oRows = document.getElementById("org-rows");
+  var oCount = document.getElementById("org-count");
+  var oMore = document.getElementById("org-more");
+  var OLIMIT = 25, oAll = false;
+
+  function renderOrgs() {
+    var q = norm(oq.value.trim());
+    var hits = ORGS.filter(function (o) { return !q || norm(o[0] + " " + o[1]).indexOf(q) >= 0; });
+    // An exact abbreviation match (e.g. "cra") goes first
+    if (q) hits.sort(function (x, y) { var e = function (o) { return norm(o[1]) === q || norm(o[0]) === q; }; return e(y) - e(x); });
+    var shown = (oAll || q) ? hits : hits.slice(0, OLIMIT);
+    oRows.textContent = "";
+    shown.forEach(function (o) {
+      var name = o[0], abbr = o[1], site = o[2], contact = o[3], media = o[4];
+      var tr = el("tr");
+      var th = el("th", { scope: "row" }, name + (abbr ? " " : ""));
+      if (abbr) th.appendChild(el("span", { "class": "abbr" }, "(" + abbr + ")"));
+      th.appendChild(flags("org", name, "name"));
+      tr.appendChild(th);
+
+      var c = el("td", contact ? null : { "data-label": "Contact" });
+      c.appendChild(contact ? link("Contact", contact, "Contact " + name) : none("No general contact listed"));
+      c.appendChild(flags("org", name, "contact"));
+      tr.appendChild(c);
+
+      var m = el("td", (media || contact) ? null : { "data-label": "Media relations" });
+      if (media) m.appendChild(link("Media relations", media, "Media relations, " + name));
+      else if (contact) m.appendChild(link("General contact", contact, "General contact, " + name));
+      else m.appendChild(none("No media contact listed"));
+      m.appendChild(flags("org", name, "media"));
+      tr.appendChild(m);
+
+      var s = el("td", site ? null : { "data-label": "Website" });
+      s.appendChild(site ? link("Website", site, name + " website", "site") : none("No website listed"));
+      s.appendChild(flags("org", name, "site"));
+      tr.appendChild(s);
+      oRows.appendChild(tr);
+    });
+    if (!hits.length) {
+      var tr = el("tr"); tr.appendChild(el("td", { colspan: "4" }, "No organizations match. Try an abbreviation, like CRA."));
+      oRows.appendChild(tr);
+    }
+    oCount.textContent = "Showing " + shown.length + " of " + (q ? hits.length + " matching" : ORGS.length) + " organizations.";
+    oMore.hidden = !!q || ORGS.length <= OLIMIT;
+    oMore.textContent = oAll ? "Show fewer" : "Show all " + ORGS.length + " organizations";
+  }
+  oq.addEventListener("input", renderOrgs);
+  oMore.addEventListener("click", function () { oAll = !oAll; renderOrgs(); });
+  renderOrgs();
+  /* ---------- Problem list and marker switch ---------- */
+  var list = document.getElementById("issue-list");
+  ISSUES.forEach(function (x) {
+    var li = el("li", { id: x.id, tabindex: "-1" });
+    li.appendChild(el("strong", null, x.key));
+    li.appendChild(document.createTextNode(" " + x.text + " "));
+    var src = el("span", { "class": "src" }, "Source: ");
+    src.appendChild(link(SRC[x.src][0], SRC[x.src][1]));
+    li.appendChild(src);
+    li.appendChild(el("br"));
+    var b = el("button", { type: "button", "class": "btn" }, "Show it on this page");
+    b.addEventListener("click", function () {
+      if (x.kind === "acct") {
+        select("sign-in", { updateHash: true });
+        ad.value = ""; aq.value = x.key; showAll = false; renderAccounts();
+        aq.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        select("contact-us", { updateHash: true });
+        oq.value = x.key; renderOrgs();
+        oq.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      var f = document.querySelector('.flag[href="#' + x.id + '"]');
+      if (f) setTimeout(function () { f.focus(); }, 400);
+    });
+    li.appendChild(b);
+    list.appendChild(li);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".issue-count"), function (s) { s.textContent = ISSUES.length; });
+  var toggle = document.getElementById("toggle-flags");
+  toggle.addEventListener("change", function () { document.body.classList.toggle("no-flags", !toggle.checked); });
+})();
+</script>
+</body>
+</html>
