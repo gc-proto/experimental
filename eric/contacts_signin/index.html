@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in, find a service or contact us - Canada.ca</title>
-<meta name="description" content="Sign in to a Government of Canada account, find a service, or contact a department or agency.">
+<meta name="description" content="Sign in to a Government of Canada account, find a service, or contact a federal department or agency.">
+<meta name="dcterms.title" content="Sign in, find a service or contact us">
+<meta name="dcterms.description" content="Sign in to a Government of Canada account, find a service, or contact a federal department or agency.">
+<meta name="dcterms.creator" content="Treasury Board of Canada Secretariat">
+<meta name="dcterms.language" title="ISO639-2/T" content="eng">
+<meta name="dcterms.subject" title="gccore" content="Government and Politics">
+<meta name="dcterms.issued" title="W3CDTF" content="2026-12-16">
+<meta name="dcterms.modified" title="W3CDTF" content="2026-12-16">
+<meta name="dcterms.spatial" content="Canada">
+<meta name="dcterms.type" content="navigation page">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Noto+Sans:wght@400;700&display=swap">
@@ -12,188 +21,273 @@
   Concept B: merges services.html, contact.html, government/dept.html,
   government/sign-in-online-account.html and news/media-contacts.html into one page.
 
+  - Styles follow the live Canada.ca (GCWeb) template as measured on 2026-12-16:
+    type scale, colours, header, breadcrumb, page details and footer.
   - Wide screens (48em+): three ARIA tabs (arrow keys, Home/End work).
-  - Narrow screens: the same panels become an accordion of three disclosure buttons.
-  - Deep links: #sign-in, #find-a-service, #contact-us open the matching panel,
+    Narrow screens: the same panels become an accordion, as WET's tabbed interface does.
+  - Deep links: #sign-in, #find-a-service, #contact-us and #departments open the matching panel,
     so the old URLs can redirect here with a hash.
-  - Data in ACCOUNTS and ORGS (bottom of file) was taken from the live pages on 2026-12-16.
+  - Data in ORGS and ACCOUNTS was taken from the live pages on 2026-12-16.
     Paths starting with "/" resolve to https://www.canada.ca.
+  - dcterms.creator is a placeholder: set it to the institution that will own this page.
 -->
 <style>
 :root{
-  --text:#333;--link:#284162;--link-hover:#0535d2;--visited:#7834bc;--brand:#26374a;--accent:#af3c43;
-  --rule:#ddd;--border:#ccc;--wash:#f1f2f3;--info:#269abc;--focus:#0535d2;
+  --text:#333;--link:#284162;--link-hover:#0535d2;--visited:#7834bc;--brand:#26374a;--accent:#a62a1e;
+  --rule:#ddd;--border:#ccc;--wash:#f1f2f3;--info:#269abc;--focus:#0535d2;--flag:#d3080c;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans",sans-serif;font-size:18px;line-height:1.5;color:var(--text);background:#fff}
-h1,h2,h3{font-family:Lato,sans-serif}
-a{color:var(--link)}a:visited{color:var(--visited)}a:hover{color:var(--link-hover)}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Noto Sans",sans-serif;font-size:20px;line-height:1.6;color:var(--text);background:#fff}
+h1,h2,h3,h4{font-family:Lato,"Noto Sans",sans-serif;font-weight:700;line-height:1.2;color:var(--text)}
+h1{font-size:41px;margin:38px 0 26px;padding-bottom:.2em;border-bottom:6px solid var(--accent);border-image:linear-gradient(to right,var(--accent) 72px,transparent 72px) 1}
+h2{font-size:39px;margin:38px 0 12px}
+h3{font-size:29px;margin:32px 0 12px}
+h4{font-size:27px;margin:24px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--link)}a:visited{color:var(--visited)}a:hover,a:focus{color:var(--link-hover)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:8px 16px;z-index:10}
-.skip:focus{left:8px}
+.wrap{max-width:1170px;margin:0 auto;padding:0 15px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.visible-xs,.xs-only{display:none}
+.skip a{position:absolute;left:-9999px;top:8px;z-index:20;background:var(--brand);color:#fff;padding:8px 16px;font-size:16px}
+.skip a:focus{left:8px;color:#fff;outline-color:#fff}
+.btn{display:inline-block;background:#eaebed;color:#335075;border:1px solid #dcdee1;border-radius:4px;padding:10px 14px;font:16px "Noto Sans",sans-serif;line-height:1.4;cursor:pointer;text-decoration:none;min-height:44px}
+.btn:hover,.btn:focus{background:#cfd1d5;color:#1c2a3b}
+.btn-primary,.btn-primary:visited{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn-primary:hover,.btn-primary:focus{background:#1c578a;border-color:#1c578a;color:#fff}
 
-/* Header */
-.site-head{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding-top:18px;padding-bottom:18px}
-.sig img{display:block;width:293px;height:auto;aspect-ratio:819/75.97}
-.head-tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+/* Header (GCWeb) */
+.bnr{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-top:20px;padding-bottom:12px}
+.brand img{display:block;width:293px;height:auto;aspect-ratio:819/75.97}
+.bnr-tools{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;justify-content:flex-end}
 .lang a{font-size:16px}
 .search{display:flex}
-.search input{width:260px;padding:8px 10px;border:1px solid #555;border-right:0;font:inherit;font-size:16px}
-.search button{background:var(--brand);color:#fff;border:0;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer}
-.menubar{background:var(--brand)}
-.menubar .wrap{display:flex;justify-content:space-between;align-items:center}
-.menubar a,.menubar a:visited{color:#fff;font:700 17px Lato,sans-serif;display:inline-block;padding:12px 0;min-height:44px}
+.search input{width:300px;height:45px;padding:6px 12px;border:1px solid #555;border-right:0;font:16px "Noto Sans",sans-serif}
+.search button{background:var(--brand);color:#fff;border:0;width:45px;height:45px;display:grid;place-items:center;cursor:pointer}
+.bnr-rule{border:0;border-top:3px solid #38414d;margin:5px 0 0}
+.app-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:0;padding-bottom:0}
+.menu{position:relative}
+.menu-btn{background:var(--brand);color:#fff;border:0;border-radius:0;padding:10px 20px;font:20px "Noto Sans",sans-serif;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.menu-btn svg{transition:transform .15s}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu-list{position:absolute;left:0;top:100%;z-index:30;background:#fff;border:1px solid var(--border);box-shadow:0 6px 12px rgba(0,0,0,.18);margin:0;padding:12px 20px;list-style:none;width:min(720px,calc(100vw - 30px));columns:2;column-gap:32px;font-size:18px}
+.menu-list li{break-inside:avoid;padding:6px 0}
+.app-bar .btn-primary{border-radius:0}
+.crumb{font-size:16px}
+.crumb ol{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap}
 
-/* Page title */
-.crumb{margin:16px 0 24px;font-size:16px}
-h1{font-size:38px;line-height:1.2;margin:0 0 18px;padding-bottom:10px;background:linear-gradient(var(--accent),var(--accent)) left bottom/72px 6px no-repeat}
-.lede{margin:0 0 28px}
+/* Problem markers */
+.flag,.flag:visited{color:var(--flag);font-weight:700;text-decoration:none;margin-left:3px;font-size:1.15em;line-height:1}
+.flag:hover,.flag:focus{text-decoration:underline;color:var(--flag)}
+.flag-legend{font-size:16px;margin:0 0 28px;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.flag-legend .flag{margin:0}
+.flag-legend label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.flag-legend input{width:20px;height:20px;margin:0}
+body.no-flags .flag,body.no-flags #issues{display:none}
+body.no-flags .flag-legend .legend-text{display:none}
 
 /* Doors: tabs on wide screens */
+.lede{margin:0 0 8px}
 .tablist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
 .tab{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:20px 22px;border-radius:4px 4px 0 0;cursor:pointer;font:inherit;
   background:var(--wash);color:var(--link);border:1px solid var(--border);border-top:5px solid var(--border);border-bottom:1px solid var(--brand)}
 .tab[aria-selected="true"]{background:#fff;color:var(--brand);border-color:var(--brand);border-top-color:var(--brand);border-bottom-color:#fff}
 .tab:hover{border-top-color:var(--brand)}
-.door-title{font:700 22px Lato,sans-serif}
-.door-sub{font-size:15px;color:var(--text)}
+.door-title{font:700 23px Lato,sans-serif}
+.door-sub{font-size:16px;line-height:1.45;color:var(--text)}
 .acc-h{display:none;margin:0}
-.panel{border:1px solid var(--brand);border-radius:0 0 4px 4px;margin-top:-1px;padding:32px}
-
-/* Doors: accordion on narrow screens */
-@media (max-width:47.99em){
-  body{font-size:17px}
-  .wrap{padding:0 16px}
-  h1{font-size:30px;background-size:60px 5px}
-  .sig img{width:220px}
-  .search{flex:1 1 100%}
-  .search input{width:100%}
-  .tablist{display:none}
-  .acc-h{display:block;margin-top:10px}
-  .acc-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;cursor:pointer;padding:16px;min-height:44px;
-    background:var(--wash);color:var(--link);border:1px solid var(--border);border-radius:4px}
-  .acc-btn[aria-expanded="true"]{background:#fff;color:var(--brand);border-color:var(--brand);border-top:5px solid var(--brand);border-radius:4px 4px 0 0}
-  .acc-btn .door-title{font-size:21px;display:block}
-  .acc-btn .door-sub{font-size:14px;display:block;font-weight:400;color:var(--text)}
-  .acc-btn .chev{margin-left:auto;flex:none;transition:transform .15s}
-  .acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
-  .panel{border-top:0;margin-top:0;padding:4px 16px 20px}
-}
+.panel{border:1px solid var(--brand);border-radius:0 0 4px 4px;margin-top:-1px;padding:8px 32px 32px}
 
 /* Panel content */
-.panel h2{font-size:26px;margin:0 0 12px}
-.panel h3{font-size:20px;margin:0 0 8px}
-.cols-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
-.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
-.links{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:20px;font-size:16px}
-.links-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 32px;margin:0 0 36px;padding-left:20px;font-size:17px}
-.section{border-top:1px solid var(--rule);margin-top:32px;padding-top:28px}
+.cols-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+.links{display:flex;flex-direction:column;gap:6px;margin:0;padding-left:22px}
+.links-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px;margin:0;padding-left:22px}
+.section{border-top:1px solid var(--rule);margin-top:36px}
 .acct{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
 .acct:last-of-type{border-bottom:0}
-.acct a{font:700 19px Lato,sans-serif}
-.acct p{margin:0;font-size:15px}
-.acct .dept{font-size:14px;color:#555;white-space:nowrap}
-.alert{margin-top:20px;background:var(--wash);border-left:6px solid var(--info);padding:12px 16px;font-size:16px}
-.note{font-size:16px;margin:0 0 14px}
-.field{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
-.input,.select{width:100%;padding:10px 12px;border:1px solid #555;font:inherit;font-size:16px;background:#fff;min-height:44px}
-.filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin-bottom:14px}
-.count{font-size:14px;color:#555;margin:10px 0 0}
-.btn{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:4px;padding:0 16px;min-height:44px;font:700 16px Lato,sans-serif;cursor:pointer;margin-top:12px}
-.btn:hover{background:var(--wash)}
-.t{width:100%;border-collapse:separate;border-spacing:0;font-size:16px}
+.acct a{font-weight:700}
+.acct p{margin:0;font-size:16px}
+.acct .dept{font-size:16px;color:#555;white-space:nowrap}
+.alert-info{margin:24px 0 0;border-left:6px solid var(--info);padding:4px 0 4px 15px;font-size:18px}
+.note{font-size:18px}
+.field{display:block;font-weight:700;margin-bottom:2px}
+.hint{display:block;font-size:16px;color:#555;margin-bottom:6px}
+.input,.select{width:100%;height:45px;padding:6px 12px;border:1px solid #555;border-radius:4px;font:18px "Noto Sans",sans-serif;background:#fff}
+.filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px 16px;margin-bottom:16px;align-items:end}
+.count{font-size:16px;color:#555;margin:10px 0 0}
+.more{margin-top:12px}
+.t{width:100%;border-collapse:separate;border-spacing:0;font-size:18px}
 .t th,.t td{border-bottom:1px solid var(--rule);padding:10px 12px;text-align:left;vertical-align:top}
 .t thead th{background:var(--wash);border-bottom:2px solid var(--text);font-family:Lato,sans-serif}
 .t tbody tr:last-child>*{border-bottom:0}
 .t tbody th{font-weight:400}
-.t .abbr{color:#555}
-.t .site{font-size:14px}
+.t .abbr,.none{color:#555}
 .t abbr{text-decoration:none;cursor:help}
-.none{color:#555}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 details{border:1px solid var(--border);border-radius:4px;background:#fff}
-summary{padding:14px 16px;font:700 18px Lato,sans-serif;color:var(--link);cursor:pointer;min-height:44px}
-details .links{padding:0 16px 16px 36px}
-.prov,.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 32px;margin:0;padding-left:20px;font-size:16px}
+summary{padding:12px 16px;font-weight:700;color:var(--link);cursor:pointer;min-height:44px;font-size:18px}
+details .links{padding:0 16px 16px 38px;font-size:18px}
+.prov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 32px;margin:0;padding-left:22px}
 
-@media (max-width:63.99em){
+/* Problems list */
+#issues{border-top:4px solid var(--flag);margin-top:56px}
+#issue-list{margin:16px 0 0;padding-left:30px;font-size:18px}
+#issue-list li{padding:10px 0;border-bottom:1px solid var(--rule)}
+#issue-list li:target{background:#fbeaea;outline:2px solid var(--flag);outline-offset:2px}
+#issue-list .src{color:#555;font-size:16px}
+#issue-list .btn{margin-top:8px}
+
+/* Page details (GCWeb) */
+.pagedetails{margin-top:56px;padding-top:8px;border-top:1px solid var(--rule)}
+.pft{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--wash);padding:14px 18px;margin:16px 0 24px;font-size:18px}
+.pft p{margin:0;font-weight:700}
+.pft-thanks{margin:0}
+#wb-dtmd{font-size:16px;margin:0 0 32px}
+#wb-dtmd dt,#wb-dtmd dd{display:inline;margin:0}
+
+/* Footer (GCWeb) */
+.main-footer{background:var(--brand);color:#fff;padding:28px 0 32px}
+.main-footer h3{font-size:20px;color:#fff;margin:0 0 12px}
+.main-footer a,.main-footer a:visited{color:#fff}
+.main-footer ul{list-style:none;margin:0;padding:0}
+.main-footer li{padding:4px 0;font-size:16px}
+.main-footer .gov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #4c5866}
+.main-footer .topics{columns:3;column-gap:24px}
+.main-footer .topics li{break-inside:avoid}
+.sub-footer{background:#f8f8f8}
+.sub-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.sub-footer ul{list-style:none;margin:0;padding:0;display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px}
+.sub-footer img{width:168px;height:auto;aspect-ratio:143/34;display:block}
+/* Focus on dark backgrounds */
+.main-footer :focus-visible,.menu-btn:focus-visible,.btn-primary:focus-visible,.skip a:focus-visible{outline-color:#fff;outline-offset:-3px}
+.btn-primary:focus-visible,.menu-btn:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+
+/* Medium screens */
+@media (max-width:61.99em){
+  .cols-2{grid-template-columns:1fr}
   .cols-3,.links-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .prov,.themes{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .prov{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .main-footer .topics{columns:2}
 }
+/* Small screens: tabs become an accordion */
 @media (max-width:47.99em){
-  .cols-2,.cols-3,.cats{grid-template-columns:1fr;gap:24px}
+  body{font-size:18px}
+  h1{font-size:37px;margin-top:24px}
+  h2{font-size:35px}
+  h3{font-size:26px}
+  h4{font-size:22px}
+  .hidden-xs{display:none}
+  .visible-xs{display:inline}
+  .xs-only{display:block}
+  .brand img{width:251px}
+  .bnr{flex-wrap:nowrap;align-items:flex-start}
+  .bnr-tools{flex:0 0 auto}
+  .search-row{padding-bottom:12px}
+  .search{width:100%}
+  .search input{width:100%;flex:1}
+  .menu-list{columns:1;width:calc(100vw - 30px)}
+  .tablist{display:none}
+  .panel-h{display:none}
+  .acc-h{display:block;margin:10px 0 0;font-size:inherit}
+  .acc-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;cursor:pointer;padding:16px;min-height:44px;
+    background:var(--wash);color:var(--link);border:1px solid var(--border);border-radius:4px}
+  .acc-btn[aria-expanded="true"]{background:#fff;color:var(--brand);border-color:var(--brand);border-top:5px solid var(--brand);border-radius:4px 4px 0 0}
+  .acc-btn .door-title{font-size:22px;display:block}
+  .acc-btn .door-sub{font-size:15px;display:block;font-weight:400}
+  .acc-btn .chev{margin-left:auto;flex:none;transition:transform .15s}
+  .acc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .panel{border-top:0;margin-top:0;padding:0 16px 20px;display:flow-root}
+  .cols-3,.cats,.links-grid{grid-template-columns:1fr}
   .cats{gap:8px}
-  .links-grid{grid-template-columns:1fr;gap:8px}
-  .prov,.themes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prov{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters{grid-template-columns:1fr}
-  .panel h2{font-size:22px}
-  .acct a{font-size:18px}
-  /* Directory table stacks into cards on phones */
+  .t{font-size:17px}
+  /* Directory table stacks into cards; ARIA roles keep it a table for screen readers */
   .t.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-  .t.stack,.t.stack tbody,.t.stack tr,.t.stack th,.t.stack td{display:block}
+  .t.stack,.t.stack tbody,.t.stack tr,.t.stack th{display:block}
   .t.stack tr{border-bottom:1px solid var(--rule);padding:10px 0}
   .t.stack th{border:0;padding:2px 0 6px}
-  .t.stack td{display:inline-block;border:0;padding:0 18px 0 0;font-size:16px}
+  .t.stack td{display:inline-block;border:0;padding:0 18px 0 0}
   .t.stack td[data-label]::before{content:attr(data-label) " ";color:#555;font-size:14px}
+  .main-footer .gov{grid-template-columns:1fr}
+  .main-footer .topics{columns:1}
 }
-
-/* Issue markers */
-.flag,.flag:visited{color:#d3080c;font-weight:700;text-decoration:none;margin-left:3px;font-size:1.15em;line-height:1}
-.flag:hover{text-decoration:underline}
-.flag-legend{font-size:16px;margin:-12px 0 28px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center}
-.flag-legend .flag{margin:0}
-.flag-legend label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
-.flag-legend input{width:20px;height:20px}
-body.no-flags .flag,body.no-flags #issues{display:none}
-body.no-flags .flag-legend .legend-text{display:none}
-#issues{border-top:4px solid #d3080c;margin-top:48px;padding-top:24px}
-#issues h2{font-size:26px;margin:0 0 8px}
-#issue-list{margin:16px 0 0;padding-left:28px;font-size:16px}
-#issue-list li{padding:10px 0;border-bottom:1px solid var(--rule)}
-#issue-list li:target{background:#fbeaea;outline:2px solid #d3080c;outline-offset:2px}
-#issue-list .src{color:#555;font-size:14px}
-#issue-list .btn{margin:6px 0 0;min-height:36px;font-size:15px}
-
-/* Footer */
-.foot-main{background:var(--brand);color:#fff}
-.foot-main .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:28px;padding-bottom:28px;font-size:16px}
-.foot-main h2{font-size:19px;margin:0 0 8px}
-.foot-main a,.foot-main a:visited{color:#fff}
-.foot-main ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-.foot-sub{background:#f8f8f8}
-.foot-sub .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
-.foot-sub ul{list-style:none;margin:0;padding:0;display:flex;gap:8px 24px;flex-wrap:wrap;font-size:14px}
-.foot-sub img{width:168px;height:auto;aspect-ratio:143/34;display:block}
-@media (max-width:47.99em){.foot-main .wrap{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.skip,.search,.menu,.app-bar .btn-primary,.flag-legend label,.more,#issue-list .btn,.pft{display:none!important}.panel[hidden]{display:block!important}.tablist{display:none}.panel-h{position:static!important;width:auto;height:auto;clip:auto;margin:24px 0 8px}}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to main content</a>
+<nav class="skip" aria-label="Skip links">
+  <a href="#main">Skip to main content</a>
+  <a href="#wb-info">Skip to &ldquo;About government&rdquo;</a>
+</nav>
 
 <header>
-  <div class="wrap site-head">
-    <a class="sig" href="https://www.canada.ca/en.html">
+  <div class="wrap bnr">
+    <a class="brand" href="https://www.canada.ca/en.html">
       <img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/sig-blk-en.svg" alt="Government of Canada" width="293" height="27">
       <span class="sr-only"> / <span lang="fr">Gouvernement du Canada</span></span>
     </a>
-    <div class="head-tools">
-      <div class="lang"><a href="https://www.canada.ca/fr/services.html" lang="fr" hreflang="fr">Français</a></div>
-      <form class="search" role="search" action="https://www.canada.ca/en/sr/srb.html" method="get">
-        <label for="site-search" class="sr-only">Search Canada.ca</label>
-        <input id="site-search" type="search" name="q" placeholder="Search Canada.ca" autocomplete="off">
-        <button type="submit"><span class="sr-only">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-      </form>
+    <div class="bnr-tools">
+      <section class="lang"><h2 class="sr-only">Language selection</h2>
+        <a href="https://www.canada.ca/fr/services.html" lang="fr" hreflang="fr"><span class="hidden-xs">Français</span><abbr class="visible-xs" title="Français">FR</abbr></a>
+      </section>
+      <section class="search-wide hidden-xs"><h2 class="sr-only">Search</h2>
+        <form class="search" role="search" action="https://www.canada.ca/en/sr/srb.html" method="get">
+          <label for="site-search" class="sr-only">Search Canada.ca</label>
+          <input id="site-search" type="search" name="q" placeholder="Search Canada.ca" maxlength="170" autocomplete="off">
+          <button type="submit"><span class="sr-only">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+        </form>
+      </section>
     </div>
   </div>
-  <nav class="menubar" aria-label="Site">
-    <div class="wrap"><a href="https://www.canada.ca/en.html">Menu</a><a href="#sign-in">Sign in</a></div>
+  <section class="wrap search-row xs-only"><h2 class="sr-only">Search</h2>
+    <form class="search" role="search" action="https://www.canada.ca/en/sr/srb.html" method="get">
+      <label for="site-search-xs" class="sr-only">Search Canada.ca</label>
+      <input id="site-search-xs" type="search" name="q" placeholder="Search Canada.ca" maxlength="170" autocomplete="off">
+      <button type="submit"><span class="sr-only">Search</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    </form>
+  </section>
+  <hr class="bnr-rule">
+  <div class="wrap app-bar">
+    <nav class="menu" aria-labelledby="menu-btn">
+      <h2 class="sr-only">Menu</h2>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu-list"><span class="sr-only">Main </span>Menu
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="menu-list" id="menu-list" hidden>
+        <li><a href="https://www.canada.ca/en/services/jobs.html">Jobs</a></li>
+        <li><a href="https://www.canada.ca/en/services/immigration-citizenship.html">Immigration and citizenship</a></li>
+        <li><a href="https://travel.gc.ca/">Travel and tourism</a></li>
+        <li><a href="https://www.canada.ca/en/services/business.html">Business and industry</a></li>
+        <li><a href="https://www.canada.ca/en/services/benefits.html">Benefits</a></li>
+        <li><a href="https://www.canada.ca/en/services/health.html">Health</a></li>
+        <li><a href="https://www.canada.ca/en/services/taxes.html">Taxes</a></li>
+        <li><a href="https://www.canada.ca/en/services/environment.html">Environment and natural resources</a></li>
+        <li><a href="https://www.canada.ca/en/services/defence.html">National security and defence</a></li>
+        <li><a href="https://www.canada.ca/en/services/culture.html">Culture, history and sport</a></li>
+        <li><a href="https://www.canada.ca/en/services/policing.html">Policing, justice and emergencies</a></li>
+        <li><a href="https://www.canada.ca/en/services/transport.html">Transport and infrastructure</a></li>
+        <li><a href="https://www.international.gc.ca/world-monde/index.aspx?lang=eng">Canada and the world</a></li>
+        <li><a href="https://www.canada.ca/en/services/finance.html">Money and finances</a></li>
+        <li><a href="https://www.canada.ca/en/services/science.html">Science and innovation</a></li>
+        <li><a href="https://www.canada.ca/en/services/life-events.html">Manage life events</a></li>
+        <li><a href="https://www.canada.ca/en/services/indigenous-peoples.html">Indigenous Peoples</a></li>
+        <li><a href="https://www.canada.ca/en/services/veterans-military.html">Veterans and military</a></li>
+        <li><a href="https://www.canada.ca/en/services/youth.html">Youth</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary" href="#sign-in">Sign in</a>
+  </div>
+  <nav class="wrap crumb" aria-labelledby="bc-h">
+    <h2 class="sr-only" id="bc-h">You are here:</h2>
+    <ol><li><a href="https://www.canada.ca/en.html">Canada.ca</a></li></ol>
   </nav>
 </header>
 
-<main id="main" class="wrap" style="padding-bottom:56px">
-  <nav aria-label="Breadcrumb" class="crumb"><a href="https://www.canada.ca/en.html">Canada.ca</a></nav>
+<main id="main" class="wrap" tabindex="-1">
   <h1>Sign in, find a service or contact us</h1>
   <p class="lede">What do you need to do?</p>
   <p class="flag-legend"><span class="legend-text"><span class="flag" aria-hidden="true">*</span> Red asterisks mark problems found on the current live pages. <a href="#issues">See all <span class="issue-count"></span> problems</a></span>
@@ -207,7 +301,7 @@ body.no-flags .flag-legend .legend-text{display:none}
       </button>
       <button class="tab" role="tab" id="tab-find-a-service" aria-controls="panel-find-a-service" data-target="find-a-service" type="button">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-        <span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports, provincial services</span>
+        <span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports and provincial services</span>
       </button>
       <button class="tab" role="tab" id="tab-contact-us" aria-controls="panel-contact-us" data-target="contact-us" type="button">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>
@@ -222,34 +316,36 @@ body.no-flags .flag-legend .legend-text{display:none}
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button></h2>
     <div class="panel" id="panel-sign-in" data-id="sign-in">
+      <h2 class="sr-only panel-h">Sign in</h2>
       <div class="cols-2">
         <div>
-          <h2>Most used accounts</h2>
+          <h3>Most requested accounts</h3>
           <div class="acct"><div><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html">CRA account</a><p>My Account, My Business Account, Represent a Client</p></div><span class="dept">CRA</span></div>
           <div class="acct"><div><a href="https://www.canada.ca/en/employment-social-development/services/my-account.html">My Service Canada Account</a><p>EI, CPP, OAS, student loans, dental care, disability benefit</p></div><span class="dept">SC</span></div>
           <div class="acct"><div><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/application/ircc-accounts.html">IRCC account</a><p>Visas, permits, permanent residence, citizenship</p></div><span class="dept">IRCC</span></div>
           <div class="acct"><div><a href="https://srv265.hrdc-drhc.gc.ca/interdec/ouverturedesession-login/ouverturedesession-login.aspx?lang=eng">EI reporting</a><p>Submit your Employment Insurance reports</p></div><span class="dept">SC</span></div>
-          <h3 style="margin-top:20px">Account help</h3>
+          <h4>Account help</h4>
           <ul class="links">
             <li><a href="https://www.canada.ca/en/government/sign-in-online-account/gckey.html">GCKey username and password help</a></li>
             <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services/help-cra-sign-in-services.html?type=myacct">Help with using your CRA account</a></li>
             <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services/register-cra-sign-in-services.html">Open a CRA My Account</a></li>
             <li><a href="https://www.canada.ca/en/employment-social-development/services/my-account/find-pac.html">Personal Access Code (PAC) for My Service Canada Account</a></li>
           </ul>
-          <div class="alert"><strong>Changing your address?</strong> Departments don't share address changes. <a href="https://www.canada.ca/en/government/change-address.html">Change your address for each service</a>.</div>
+          <div class="alert-info"><p><strong>Changing your address?</strong> Departments don't share address changes. <a href="https://www.canada.ca/en/government/change-address.html">Change your address for each service</a>.</p></div>
         </div>
         <div>
-          <h2>All online accounts (<span id="acct-total">93</span>)</h2>
+          <h3>All online accounts (<span id="acct-total">93</span>)</h3>
           <div class="filters">
-            <div><label class="field" for="acct-q">Filter by account or department</label><input class="input" id="acct-q" type="search" placeholder="e.g. NEXUS, Job Bank, CBSA" autocomplete="off"></div>
+            <div><label class="field" for="acct-q">Filter by account or department</label><span class="hint" id="acct-q-hint">For example: NEXUS, Job Bank or CBSA</span><input class="input" id="acct-q" type="search" aria-describedby="acct-q-hint" autocomplete="off"></div>
             <div><label class="field" for="acct-dept">Department</label><select class="select" id="acct-dept"><option value="">All departments</option></select></div>
           </div>
           <table class="t" aria-describedby="acct-count">
+            <caption class="sr-only">Government of Canada online accounts</caption>
             <thead><tr><th scope="col" style="width:72%">Account</th><th scope="col" style="width:28%">Department</th></tr></thead>
             <tbody id="acct-rows"></tbody>
           </table>
           <p class="count" id="acct-count" aria-live="polite"></p>
-          <button class="btn" id="acct-more" type="button" hidden></button>
+          <button class="btn more" id="acct-more" type="button" hidden></button>
         </div>
       </div>
     </div>
@@ -257,11 +353,12 @@ body.no-flags .flag-legend .legend-text{display:none}
     <!-- ===== Find a service ===== -->
     <h2 class="acc-h"><button class="acc-btn" id="acc-find-a-service" aria-controls="panel-find-a-service" data-target="find-a-service" type="button">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-      <span><span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports, provincial services</span></span>
+      <span><span class="door-title">Find a service</span><span class="door-sub">Benefits, taxes, passports and provincial services</span></span>
       <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button></h2>
     <div class="panel" id="panel-find-a-service" data-id="find-a-service">
-      <h2>Most requested</h2>
+      <h2 class="sr-only panel-h">Find a service</h2>
+      <h3>Most requested</h3>
       <ul class="links-grid">
         <li><a href="https://www.canada.ca/en/employment-social-development/services/sin.html">Social Insurance Number (SIN)</a></li>
         <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html">Canadian Dental Care Plan</a></li>
@@ -271,7 +368,7 @@ body.no-flags .flag-legend .legend-text{display:none}
         <li><a href="https://www.canada.ca/en/services/benefits/finder.html">Benefits finder</a></li>
       </ul>
 
-      <h2>By category</h2>
+      <h3>By category</h3>
       <div class="cats">
         <details><summary>Employment Insurance and leave</summary><ul class="links">
           <li><a href="https://www.canada.ca/en/services/benefits/ei/employment-insurance-reporting.html">Submit an Employment Insurance report</a></li>
@@ -339,7 +436,7 @@ body.no-flags .flag-legend .legend-text{display:none}
       </div>
 
       <div class="section">
-        <h2>Provincial and territorial services</h2>
+        <h3>Provincial and territorial services</h3>
         <p class="note">Birth certificates, marriage licences, driver's licences and health cards are provided by your province or territory.</p>
         <ul class="prov">
           <li><a href="https://www.alberta.ca/">Alberta</a></li>
@@ -357,10 +454,97 @@ body.no-flags .flag-legend .legend-text{display:none}
           <li><a href="https://yukon.ca/en">Yukon</a></li>
         </ul>
       </div>
+    </div>
+
+    <!-- ===== Contact us ===== -->
+    <h2 class="acc-h"><button class="acc-btn" id="acc-contact-us" aria-controls="panel-contact-us" data-target="contact-us" type="button">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>
+      <span><span class="door-title">Contact us</span><span class="door-sub">Phone, email, departments and media</span></span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button></h2>
+    <div class="panel" id="panel-contact-us" data-id="contact-us">
+      <h2 class="sr-only panel-h">Contact us</h2>
+      <h3>Most frequent contacts</h3>
+      <div class="cols-3" style="margin-bottom:8px">
+        <div><h4>Benefits</h4><ul class="links">
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/ei-individual.html">Employment Insurance (EI) for individuals</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/employment-insurance-employers.html">Employment Insurance (EI) for employers</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/cpp.html">Canada Pension Plan (CPP)</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/oas.html">Old Age Security (OAS)</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan/contact.html">Canadian Dental Care Plan</a></li>
+          <li><a href="https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit/contact.html">Canada Disability Benefit</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/contact.html">Canada child benefit (CCB)</a></li></ul></div>
+        <div><h4>Taxes</h4><ul class="links">
+          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html">Taxes for Canadians and businesses</a></li>
+          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html#tbl-international">International tax and non-resident enquiries</a></li>
+          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/sin.html">Social Insurance Number (SIN)</a></li></ul></div>
+        <div><h4>Immigration and travel</h4><ul class="links">
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/contact-ircc.html">eTAs, visas, permits, permanent residence, immigration</a></li>
+          <li><a href="https://www.cbsa-asfc.gc.ca/contact/bis-sif-eng.html">Crossing the border</a></li>
+          <li><a href="https://travel.gc.ca/assistance">Travel assistance abroad for Canadians</a></li>
+          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/contact-passport-program.html">Passports for Canadians</a></li></ul></div>
+        <div><h4>Change your address or banking information</h4><ul class="links">
+          <li><a href="https://www.canada.ca/en/government/change-address.html">Change your address</a></li>
+          <li><a href="https://www.canada.ca/en/public-services-procurement/services/payments-to-from-government/direct-deposit.html">Sign up for direct deposit or update your banking information</a></li></ul></div>
+        <div><h4>Representatives and employees</h4><ul class="links">
+          <li><a href="https://gcdirectory-gcannuaire.ssc-spc.gc.ca/en/GCD/?rd=1&amp;pgid=002">Government employee directory</a></li>
+          <li><a href="https://www.ourcommons.ca/Members/en/search">Find your Member of Parliament</a></li>
+          <li><a href="https://sencanada.ca/en/senators/">Members of the Senate</a></li>
+          <li><a href="https://www.international.gc.ca/protocol-protocole/reps.aspx?lang=eng&amp;view=d">Foreign representatives in Canada</a></li></ul></div>
+        <div><h4>Get general help</h4><ul class="links">
+          <li><a href="https://www.canada.ca/en/contact/contact-1-800-o-canada.html">By telephone</a></li>
+          <li><a href="https://www.canada.ca/en/contact/questions.html">By email</a></li></ul></div>
+      </div>
 
       <div class="section">
-        <h2>Browse services by theme</h2>
-        <ul class="themes">
+        <h3 id="departments">Find contacts by department or agency</h3>
+        <p class="note"><strong>Journalists:</strong> use the Media relations column. Where an organization has no media contact, it links to its general contact page.</p>
+        <label class="field" for="org-q">Filter by name or abbreviation</label><span class="hint" id="org-q-hint">For example: CRA, Health or Veterans</span>
+        <input class="input" id="org-q" type="search" aria-describedby="org-q-hint" autocomplete="off" style="max-width:520px;margin-bottom:16px">
+        <table class="t stack" role="table" aria-describedby="org-count">
+          <caption class="sr-only">Federal departments and agencies: contacts, media relations and websites</caption>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col" style="width:46%">Department or agency</th><th role="columnheader" scope="col" style="width:18%">Contact</th><th role="columnheader" scope="col" style="width:22%">Media relations</th><th role="columnheader" scope="col" style="width:14%">Website</th></tr></thead>
+          <tbody role="rowgroup" id="org-rows"></tbody>
+        </table>
+        <p class="count" id="org-count" aria-live="polite"></p>
+        <button class="btn more" id="org-more" type="button" hidden></button>
+      </div>
+    </div>
+  </div>
+
+  <section id="issues" aria-labelledby="issues-h">
+    <h2 id="issues-h">Problems found on the live pages (<span class="issue-count"></span>)</h2>
+    <p class="note">Found while merging the five pages on December 16, 2026. Each <span class="flag" aria-hidden="true">*</span> on this page links to one of these.</p>
+    <ol id="issue-list"></ol>
+  </section>
+
+  <section class="pagedetails">
+    <h2 class="sr-only">Page details</h2>
+    <div class="pft" id="pft">
+      <p id="pft-q">Did you find what you were looking for?</p>
+      <div role="group" aria-labelledby="pft-q" id="pft-btns">
+        <button type="button" class="btn btn-primary" data-answer="yes">Yes</button>
+        <button type="button" class="btn btn-primary" data-answer="no">No</button>
+      </div>
+      <p class="pft-thanks" id="pft-thanks" role="status"></p>
+    </div>
+    <dl id="wb-dtmd"><dt>Date modified:</dt> <dd><time datetime="2026-12-16">2026-12-16</time></dd></dl>
+  </section>
+</main>
+
+<footer id="wb-info" tabindex="-1">
+  <h2 class="sr-only">About this site</h2>
+  <div class="main-footer">
+    <div class="wrap">
+      <nav aria-labelledby="ft-gov">
+        <h3 id="ft-gov">Government of Canada</h3>
+        <ul class="gov">
+          <li><a href="#contact-us">All contacts</a></li>
+          <li><a href="#departments">Departments and agencies</a></li>
+          <li><a href="https://www.canada.ca/en/government/system.html">About government</a></li>
+        </ul>
+        <h4 class="sr-only">Themes and topics</h4>
+        <ul class="topics">
           <li><a href="https://www.canada.ca/en/services/jobs.html">Jobs</a></li>
           <li><a href="https://www.canada.ca/en/services/immigration-citizenship.html">Immigration and citizenship</a></li>
           <li><a href="https://travel.gc.ca/">Travel and tourism</a></li>
@@ -381,91 +565,21 @@ body.no-flags .flag-legend .legend-text{display:none}
           <li><a href="https://www.canada.ca/en/services/veterans-military.html">Veterans and military</a></li>
           <li><a href="https://www.canada.ca/en/services/youth.html">Youth</a></li>
         </ul>
-      </div>
-    </div>
-
-    <!-- ===== Contact us ===== -->
-    <h2 class="acc-h"><button class="acc-btn" id="acc-contact-us" aria-controls="panel-contact-us" data-target="contact-us" type="button">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>
-      <span><span class="door-title">Contact us</span><span class="door-sub">Phone, email, departments and media</span></span>
-      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-    </button></h2>
-    <div class="panel" id="panel-contact-us" data-id="contact-us">
-      <h2>Most frequent contacts</h2>
-      <div class="cols-3" style="margin-bottom:8px">
-        <div><h3>Benefits</h3><ul class="links">
-          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/ei-individual.html">Employment Insurance (EI) for individuals</a></li>
-          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/employment-insurance-employers.html">Employment Insurance (EI) for employers</a></li>
-          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/cpp.html">Canada Pension Plan (CPP)</a></li>
-          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/oas.html">Old Age Security (OAS)</a></li>
-          <li><a href="https://www.canada.ca/en/services/benefits/dental/dental-care-plan/contact.html">Canadian Dental Care Plan</a></li>
-          <li><a href="https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit/contact.html">Canada Disability Benefit</a></li>
-          <li><a href="https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/contact.html">Canada child benefit (CCB)</a></li></ul></div>
-        <div><h3>Taxes</h3><ul class="links">
-          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html">Taxes for Canadians and businesses</a></li>
-          <li><a href="https://www.canada.ca/en/revenue-agency/corporate/contact-information.html#tbl-international">International tax and non-resident enquiries</a></li>
-          <li><a href="https://www.canada.ca/en/employment-social-development/corporate/contact/sin.html">Social Insurance Number (SIN)</a></li></ul></div>
-        <div><h3>Immigration and travel</h3><ul class="links">
-          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/contact-ircc.html">eTAs, visas, permits, permanent residence, immigration</a></li>
-          <li><a href="https://www.cbsa-asfc.gc.ca/contact/bis-sif-eng.html">Crossing the border</a></li>
-          <li><a href="https://travel.gc.ca/assistance">Travel assistance abroad for Canadians</a></li>
-          <li><a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-passports/contact-passport-program.html">Passports for Canadians</a></li></ul></div>
-        <div><h3>Change your address or banking information</h3><ul class="links">
-          <li><a href="https://www.canada.ca/en/government/change-address.html">Change your address</a></li>
-          <li><a href="https://www.canada.ca/en/public-services-procurement/services/payments-to-from-government/direct-deposit.html">Sign up for direct deposit or update your banking information</a></li></ul></div>
-        <div><h3>Representatives and employees</h3><ul class="links">
-          <li><a href="https://gcdirectory-gcannuaire.ssc-spc.gc.ca/en/GCD/?rd=1&amp;pgid=002">Government employee directory</a></li>
-          <li><a href="https://www.ourcommons.ca/Members/en/search">Find your Member of Parliament</a></li>
-          <li><a href="https://sencanada.ca/en/senators/">Members of the Senate</a></li>
-          <li><a href="https://www.international.gc.ca/protocol-protocole/reps.aspx?lang=eng&amp;view=d">Foreign representatives in Canada</a></li></ul></div>
-        <div><h3>Get general help</h3><ul class="links">
-          <li><a href="https://www.canada.ca/en/contact/contact-1-800-o-canada.html">By telephone</a></li>
-          <li><a href="https://www.canada.ca/en/contact/questions.html">By email</a></li></ul></div>
-      </div>
-
-      <div class="section">
-        <h2>Find contacts by department or agency</h2>
-        <p class="note"><strong>Journalists:</strong> use the Media relations column. Where an organization has no media contact, it links to its general contact page.</p>
-        <label class="field" for="org-q">Filter by name or abbreviation</label>
-        <input class="input" id="org-q" type="search" placeholder="e.g. CRA, Health, Veterans" autocomplete="off" style="max-width:520px;margin-bottom:14px">
-        <table class="t stack" aria-describedby="org-count">
-          <thead><tr><th scope="col" style="width:46%">Department or agency</th><th scope="col" style="width:18%">Contact</th><th scope="col" style="width:22%">Media relations</th><th scope="col" style="width:14%">Website</th></tr></thead>
-          <tbody id="org-rows"></tbody>
-        </table>
-        <p class="count" id="org-count" aria-live="polite"></p>
-        <button class="btn" id="org-more" type="button" hidden></button>
-      </div>
+      </nav>
     </div>
   </div>
-
-  <section id="issues" aria-labelledby="issues-h">
-    <h2 id="issues-h">Problems found on the live pages (<span class="issue-count"></span>)</h2>
-    <p class="note">Found while merging the five pages on December 16, 2026. Each <span class="flag" aria-hidden="true">*</span> on this page links to one of these.</p>
-    <ol id="issue-list"></ol>
-  </section>
-</main>
-
-<footer>
-  <div class="foot-main">
+  <div class="sub-footer">
     <div class="wrap">
-      <nav aria-labelledby="f1"><h2 id="f1">Government of Canada</h2><ul>
-        <li><a href="#sign-in">Sign in, services and contacts</a></li>
-        <li><a href="https://www.canada.ca/en/government/system.html">About government</a></li></ul></nav>
-      <nav aria-labelledby="f2"><h2 id="f2">News</h2><ul>
-        <li><a href="https://www.canada.ca/en/news.html">Newsroom</a></li>
-        <li><a href="#contact-us">Media relations contacts</a></li></ul></nav>
-      <nav aria-labelledby="f3"><h2 id="f3">Government of Canada Corporate</h2><ul>
-        <li><a href="https://www.canada.ca/en/social.html">Social media</a></li>
-        <li><a href="https://www.canada.ca/en/mobile.html">Mobile applications</a></li>
-        <li><a href="https://www.canada.ca/en/government/about-canada-ca.html">About Canada.ca</a></li></ul></nav>
-    </div>
-  </div>
-  <div class="foot-sub">
-    <div class="wrap">
-      <ul>
-        <li><a href="https://www.canada.ca/en/transparency/terms.html">Terms and conditions</a></li>
-        <li><a href="https://www.canada.ca/en/transparency/privacy.html">Privacy</a></li>
-      </ul>
+      <nav aria-labelledby="ft-corp">
+        <h3 class="sr-only" id="ft-corp">Government of Canada Corporate</h3>
+        <ul>
+          <li><a href="https://www.canada.ca/en/social.html">Social media</a></li>
+          <li><a href="https://www.canada.ca/en/mobile.html">Mobile applications</a></li>
+          <li><a href="https://www.canada.ca/en/government/about-canada-ca.html">About Canada.ca</a></li>
+          <li><a href="https://www.canada.ca/en/transparency/terms.html">Terms and conditions</a></li>
+          <li><a href="https://www.canada.ca/en/transparency/privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
       <img src="https://www.canada.ca/etc/designs/canada/wet-boew/assets/wmms-blk.svg" alt="Symbol of the Government of Canada" width="168" height="40">
     </div>
   </div>
@@ -754,7 +868,7 @@ body.no-flags .flag-legend .legend-text{display:none}
 ["Record of Employment on the Web (ROE Web)","Service Canada (SC)","/en/employment-social-development/programs/ei/ei-list/ei-roe/access-roe.html"],
 ["Job Bank for Employers","Employment and Social Development Canada (ESDC)","https://employer.jobbank.gc.ca/employer/"],
 ["eManifest portal","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/prog/manif/portal-portail/menu-eng.html"],
-["Nexus Trusted Traveller Program","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/services/travel-voyage/prog/nexus/menu-eng.html"],
+["NEXUS Trusted Traveller Program","Canada Border Services Agency (CBSA)","https://www.cbsa-asfc.gc.ca/services/travel-voyage/prog/nexus/menu-eng.html"],
 ["My Trade Commissioner Services (MY TCS) account","Global Affairs Canada (GAC)","https://www.tradecommissioner.gc.ca/en/mytcs-registration.html"],
 ["Registration of Canadians Abroad","Global Affairs Canada (GAC)","https://travel.gc.ca/travelling/registration"],
 ["International scholarships","Global Affairs Canada (GAC)","https://www.educanada.ca/scholarships-bourses/app/apply-scholarships-postuler-bourses.aspx?lang=eng"],
@@ -879,7 +993,7 @@ body.no-flags .flag-legend .legend-text{display:none}
         p.tabIndex = 0;
         p.hidden = !on;
       } else {
-        p.removeAttribute("role");
+        p.setAttribute("role", "region");
         p.setAttribute("aria-labelledby", "acc-" + id);
         p.removeAttribute("tabindex");
         p.hidden = !open[id];
@@ -925,13 +1039,26 @@ body.no-flags .flag-legend .legend-text{display:none}
     render();
   });
   // Deep links: #sign-in, #find-a-service, #contact-us
-  function fromHash(scroll) {
-    var id = location.hash.replace("#", "");
-    if (IDS.indexOf(id) < 0) return;
+  var ALIAS = { departments: "contact-us" };
+  function go(hash, scroll) {
+    var id = ALIAS[hash] || hash;
+    if (IDS.indexOf(id) < 0) return false;
     select(id);
-    if (scroll) document.getElementById("doors").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scroll) {
+      var target = document.getElementById(ALIAS[hash] ? hash : "doors");
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    return true;
   }
+  function fromHash(scroll) { go(location.hash.replace("#", ""), scroll); }
   window.addEventListener("hashchange", function () { fromHash(true); });
+  // Links to #sign-in etc. should work even when the address already has that hash
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var h = a.getAttribute("href").slice(1);
+    if ((IDS.indexOf(h) >= 0 || ALIAS[h]) && location.hash === "#" + h) { e.preventDefault(); go(h, true); }
+  });
   fromHash(false);
   render();
 
@@ -948,6 +1075,7 @@ body.no-flags .flag-legend .legend-text{display:none}
     { kind: "acct", key: "GCcampus", col: "name", src: "signin", text: "The link is a one-time sign-in address with an expired session code (state=…), not a stable sign-in page." },
     { kind: "acct", key: "Greener homes portal", col: "name", src: "signin", text: "The link includes a session-specific request ID (reqId=…), so it may expire or fail." },
     { kind: "acct", key: "Data Gateway", col: "name", src: "signin", text: "The link goes to a \u201ccontact us\u201d form, not a sign-in page." },
+    { kind: "acct", key: "NEXUS Trusted Traveller Program", col: "name", src: "signin", text: "Written \u201cNexus\u201d. The program\u2019s name is NEXUS, in capitals." },
     { kind: "acct", key: "Canadian travel number", col: "dept", src: "signin", text: "The department is listed as \u201cPublic Safety Canada (PSC)\u201d. PSC is the Public Service Commission; Public Safety Canada is PS." },
     { kind: "acct", key: "Bankruptcy and Insolvency Records Search", col: "dept", src: "signin", text: "The department is misspelled \u201cOffice of the Superintendant of Bankruptcy\u201d." },
     { kind: "acct", key: "Corporations Canada - Online Filing Centre", col: "dept", src: "signin", text: "The department is named \u201cInnovation, Science and Development Canada\u201d. The correct name is Innovation, Science and Economic Development Canada." },
@@ -1057,32 +1185,32 @@ body.no-flags .flag-legend .legend-text{display:none}
     oRows.textContent = "";
     shown.forEach(function (o) {
       var name = o[0], abbr = o[1], site = o[2], contact = o[3], media = o[4];
-      var tr = el("tr");
-      var th = el("th", { scope: "row" }, name + (abbr ? " " : ""));
+      var tr = el("tr", { role: "row" });
+      var th = el("th", { scope: "row", role: "rowheader" }, name + (abbr ? " " : ""));
       if (abbr) th.appendChild(el("span", { "class": "abbr" }, "(" + abbr + ")"));
       th.appendChild(flags("org", name, "name"));
       tr.appendChild(th);
 
-      var c = el("td", contact ? null : { "data-label": "Contact" });
+      var c = el("td", contact ? { role: "cell" } : { role: "cell", "data-label": "Contact" });
       c.appendChild(contact ? link("Contact", contact, "Contact " + name) : none("No general contact listed"));
       c.appendChild(flags("org", name, "contact"));
       tr.appendChild(c);
 
-      var m = el("td", (media || contact) ? null : { "data-label": "Media relations" });
+      var m = el("td", (media || contact) ? { role: "cell" } : { role: "cell", "data-label": "Media relations" });
       if (media) m.appendChild(link("Media relations", media, "Media relations, " + name));
       else if (contact) m.appendChild(link("General contact", contact, "General contact, " + name));
       else m.appendChild(none("No media contact listed"));
       m.appendChild(flags("org", name, "media"));
       tr.appendChild(m);
 
-      var s = el("td", site ? null : { "data-label": "Website" });
+      var s = el("td", site ? { role: "cell" } : { role: "cell", "data-label": "Website" });
       s.appendChild(site ? link("Website", site, name + " website", "site") : none("No website listed"));
       s.appendChild(flags("org", name, "site"));
       tr.appendChild(s);
       oRows.appendChild(tr);
     });
     if (!hits.length) {
-      var tr = el("tr"); tr.appendChild(el("td", { colspan: "4" }, "No organizations match. Try an abbreviation, like CRA."));
+      var tr = el("tr", { role: "row" }); tr.appendChild(el("td", { colspan: "4", role: "cell" }, "No organizations match. Try an abbreviation, like CRA."));
       oRows.appendChild(tr);
     }
     oCount.textContent = "Showing " + shown.length + " of " + (q ? hits.length + " matching" : ORGS.length) + " organizations.";
@@ -1096,13 +1224,13 @@ body.no-flags .flag-legend .legend-text{display:none}
   var list = document.getElementById("issue-list");
   ISSUES.forEach(function (x) {
     var li = el("li", { id: x.id, tabindex: "-1" });
-    li.appendChild(el("strong", null, x.key));
+    li.appendChild(el("strong", { id: x.id + "-name" }, x.key));
     li.appendChild(document.createTextNode(" " + x.text + " "));
     var src = el("span", { "class": "src" }, "Source: ");
     src.appendChild(link(SRC[x.src][0], SRC[x.src][1]));
     li.appendChild(src);
     li.appendChild(el("br"));
-    var b = el("button", { type: "button", "class": "btn" }, "Show it on this page");
+    var b = el("button", { type: "button", "class": "btn", "aria-describedby": x.id + "-name" }, "Show it on this page");
     b.addEventListener("click", function () {
       if (x.kind === "acct") {
         select("sign-in", { updateHash: true });
@@ -1122,6 +1250,25 @@ body.no-flags .flag-legend .legend-text{display:none}
   Array.prototype.forEach.call(document.querySelectorAll(".issue-count"), function (s) { s.textContent = ISSUES.length; });
   var toggle = document.getElementById("toggle-flags");
   toggle.addEventListener("change", function () { document.body.classList.toggle("no-flags", !toggle.checked); });
+
+  /* ---------- Main menu (GCWeb-style disclosure) ---------- */
+  var menuBtn = document.getElementById("menu-btn");
+  var menuList = document.getElementById("menu-list");
+  function setMenu(open) { menuBtn.setAttribute("aria-expanded", String(open)); menuList.hidden = !open; }
+  menuBtn.addEventListener("click", function () { setMenu(menuList.hidden); if (!menuList.hidden) menuList.querySelector("a").focus(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menuList.hidden) { setMenu(false); menuBtn.focus(); } });
+  document.addEventListener("click", function (e) { if (!menuList.hidden && !e.target.closest(".menu")) setMenu(false); });
+  menuList.addEventListener("focusout", function (e) { if (!e.relatedTarget || !e.relatedTarget.closest(".menu")) setMenu(false); });
+
+  /* ---------- Page feedback (prototype: nothing is sent) ---------- */
+  var pftBtns = document.getElementById("pft-btns");
+  pftBtns.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    pftBtns.hidden = true;
+    document.getElementById("pft-q").hidden = true;
+    document.getElementById("pft-thanks").textContent = "Thank you for your feedback.";
+  });
+
 })();
 </script>
 </body>
