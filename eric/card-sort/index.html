@@ -1,0 +1,1711 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card sort</title>
+<meta name="description" content="Open, closed and hybrid card sorting: set up a study, run it with participants and analyze the results.">
+<!-- Card sorting tool. One page, three views chosen by the URL:
+       ?view=setup            build a study and get a shareable link (default when no study is loaded)
+       #s=<encoded study>     participant sort, study carried in the link
+       ?study=file.json       participant sort, study loaded from a JSON file hosted next to this page
+       ?view=analyze          load participants' result files and see the similarity matrix
+     Add lang=fr to any of these for French. Nothing is sent anywhere: participants
+     download or copy their results and send them to the researcher. -->
+<script>
+  document.documentElement.lang = new URLSearchParams(location.search).get('lang') === 'fr' ? 'fr' : 'en';
+</script>
+<link rel="stylesheet" href="https://cdn.design-system.alpha.canada.ca/@cdssnc/gcds-components@latest/dist/gcds/gcds.css">
+<script type="module" src="https://cdn.design-system.alpha.canada.ca/@cdssnc/gcds-components@latest/dist/gcds/gcds.esm.js"></script>
+<script nomodule src="https://cdn.design-system.alpha.canada.ca/@cdssnc/gcds-components@latest/dist/gcds/gcds.js"></script>
+<style>
+  :root {
+    --cs-text: #333;
+    --cs-muted: #555;
+    --cs-border: #7d828b;
+    --cs-border-light: #d1d1d1;
+    --cs-bg: #fff;
+    --cs-bg-light: #f1f2f3;
+    --cs-primary: #26374a;
+    --cs-link: #284162;
+    --cs-focus: #0535d2;
+    --cs-danger: #d3080c;
+    --cs-drop: #e8f0fb;
+    --cs-radius: 0.25rem;
+  }
+  body { margin: 0; background: var(--cs-bg); color: var(--cs-text); font-family: "Noto Sans", sans-serif; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  main { padding-bottom: 3rem; }
+  #app { padding-inline: 1rem; }
+  @media (min-width: 80em) { #app { padding-inline: 0; } }
+  .cs-notice { margin: 0 0 1.5rem; }
+  .cs-notice:focus { outline: none; }
+  .cs-lead { font-size: 1.25rem; max-width: 65ch; }
+  .cs-prose { max-width: 65ch; line-height: 1.6; }
+  .cs-prose p { white-space: pre-line; }
+  .cs-muted { color: var(--cs-muted); }
+  a { color: var(--cs-link); }
+  :focus-visible { outline: 3px solid var(--cs-focus); outline-offset: 2px; }
+
+  /* ---------- Form controls (native, styled to match GCDS) ---------- */
+  .cs-field { margin: 0 0 1.5rem; }
+  .cs-field > label, .cs-legend { display: block; font-weight: 700; margin-bottom: 0.25rem; }
+  .cs-hint { display: block; color: var(--cs-muted); margin: 0 0 0.5rem; font-size: 0.95rem; }
+  .cs-input, .cs-textarea {
+    box-sizing: border-box; width: 100%; max-width: 100%; font: inherit; color: inherit;
+    padding: 0.5rem 0.75rem; border: 2px solid var(--cs-border); border-radius: var(--cs-radius); background: #fff;
+  }
+  .cs-input { max-width: 36rem; }
+  .cs-textarea { min-height: 8rem; resize: vertical; line-height: 1.5; }
+  .cs-input:focus, .cs-textarea:focus { outline: 3px solid var(--cs-focus); outline-offset: 0; border-color: var(--cs-focus); }
+  fieldset.cs-fieldset { border: 0; padding: 0; margin: 0 0 1.5rem; min-width: 0; }
+  fieldset.cs-fieldset legend { padding: 0; }
+  .cs-choice { display: flex; gap: 0.75rem; align-items: flex-start; margin: 0.5rem 0; }
+  .cs-choice input { width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; accent-color: var(--cs-primary); flex: none; }
+  .cs-choice label { cursor: pointer; }
+  .cs-choice .cs-hint { margin: 0.1rem 0 0; }
+  .cs-two-col { display: grid; gap: 0 1.5rem; grid-template-columns: 1fr; }
+  @media (min-width: 48em) { .cs-two-col { grid-template-columns: 1fr 1fr; } }
+  .cs-section { border-top: 1px solid var(--cs-border-light); padding-top: 1.5rem; margin-top: 2rem; }
+  .cs-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin: 1.5rem 0; }
+  .cs-copy-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+  .cs-copy-row .cs-input { flex: 1 1 20rem; max-width: none; }
+  .cs-error-text { color: var(--cs-danger); font-weight: 700; }
+
+  /* ---------- Sorting board ---------- */
+  .cs-toolbar {
+    position: sticky; top: 0; z-index: 5; background: var(--cs-bg);
+    display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--cs-border-light); margin-bottom: 1.5rem;
+  }
+  .cs-progress { font-weight: 700; }
+  .cs-progress-bar { display: block; width: 12rem; height: 0.5rem; background: var(--cs-bg-light); border-radius: 1rem; margin-top: 0.35rem; overflow: hidden; }
+  .cs-progress-bar span { display: block; height: 100%; background: var(--cs-primary); }
+  .cs-board { display: grid; gap: 1.5rem; grid-template-columns: 1fr; align-items: start; }
+  @media (min-width: 48em) {
+    .cs-board { grid-template-columns: minmax(15rem, 20rem) 1fr; }
+    .cs-unsorted { position: sticky; top: 5.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
+  }
+  .cs-unsorted, .cs-group {
+    background: var(--cs-bg-light); border: 2px solid transparent; border-radius: var(--cs-radius); padding: 1rem;
+  }
+  .cs-unsorted h2, .cs-groups-col h2 { font-size: 1.25rem; margin: 0 0 0.75rem; }
+  .cs-groups { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); align-items: start; }
+  .cs-group { background: #fff; border-color: var(--cs-border-light); min-height: 7rem; }
+  .cs-group-head { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+  .cs-group-head h3 { font-size: 1.1rem; margin: 0; flex: 1; }
+  .cs-group-head .cs-input { flex: 1; min-width: 0; padding: 0.35rem 0.5rem; font-weight: 700; }
+  .cs-group-head .cs-input.cs-invalid { border-color: var(--cs-danger); }
+  .cs-count { font-size: 0.875rem; color: var(--cs-muted); white-space: nowrap; }
+  .cs-icon-btn {
+    flex: none; width: 2.25rem; height: 2.25rem; border: 1px solid var(--cs-border); background: #fff; border-radius: var(--cs-radius);
+    font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--cs-text);
+  }
+  .cs-icon-btn:hover { background: var(--cs-bg-light); }
+  .cs-card-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .cs-card {
+    display: block; width: 100%; box-sizing: border-box; text-align: start; font: inherit; color: var(--cs-text);
+    background: #fff; border: 1px solid var(--cs-border); border-radius: var(--cs-radius);
+    padding: 0.6rem 0.75rem; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,.12);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  }
+  .cs-card:hover { border-color: var(--cs-primary); box-shadow: 0 2px 4px rgba(0,0,0,.18); }
+  .cs-card-desc { display: block; font-size: 0.875rem; color: var(--cs-muted); margin-top: 0.2rem; }
+  .cs-card.is-dragging { opacity: 0.35; }
+  .cs-ghost { position: fixed; z-index: 1000; pointer-events: none; margin: 0; transform: rotate(2deg); box-shadow: 0 8px 20px rgba(0,0,0,.25); cursor: grabbing; }
+  .is-drop-target { border-color: var(--cs-focus) !important; background: var(--cs-drop) !important; }
+  .cs-empty { color: var(--cs-muted); font-style: italic; margin: 0; padding: 1rem 0; text-align: center; border: 2px dashed var(--cs-border-light); border-radius: var(--cs-radius); }
+  .cs-new-group {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.25rem;
+    min-height: 7rem; width: 100%; box-sizing: border-box; padding: 1rem; font: inherit; color: var(--cs-link); cursor: pointer;
+    border: 2px dashed var(--cs-border); border-radius: var(--cs-radius); background: #fff; text-align: center;
+  }
+  .cs-new-group strong { font-size: 1.1rem; }
+  .cs-new-group:hover { background: var(--cs-bg-light); }
+  body.cs-dragging, body.cs-dragging * { cursor: grabbing !important; }
+
+  dialog.cs-dialog { border: 0; border-radius: var(--cs-radius); padding: 1.5rem; max-width: min(30rem, calc(100vw - 2rem)); box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  dialog.cs-dialog::backdrop { background: rgba(0,0,0,.45); }
+  .cs-dialog h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+  .cs-move-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.5rem; max-height: 55vh; overflow-y: auto; }
+  .cs-move-list button {
+    width: 100%; text-align: start; font: inherit; padding: 0.6rem 0.75rem; cursor: pointer;
+    border: 1px solid var(--cs-border); border-radius: var(--cs-radius); background: #fff; color: var(--cs-text);
+  }
+  .cs-move-list button:hover { background: var(--cs-bg-light); border-color: var(--cs-primary); }
+  .cs-move-list .cs-move-new { color: var(--cs-link); font-weight: 700; }
+
+  .cs-review-group { margin-bottom: 1.25rem; }
+  .cs-review-group h3 { font-size: 1.1rem; margin: 0 0 0.25rem; }
+  .cs-review-group ul { margin: 0; }
+
+  /* ---------- Analysis ---------- */
+  .cs-dropzone { border: 2px dashed var(--cs-border); border-radius: var(--cs-radius); padding: 1.5rem; text-align: center; background: var(--cs-bg-light); margin-bottom: 1.5rem; }
+  .cs-dropzone.is-drop-target { border-style: solid; }
+  .cs-stats { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .cs-stats li { background: var(--cs-bg-light); border-radius: var(--cs-radius); padding: 0.75rem 1rem; min-width: 9rem; }
+  .cs-stats strong { display: block; font-size: 1.75rem; line-height: 1.2; }
+  .cs-table-wrap { overflow: auto; max-width: 100%; max-height: 80vh; border: 1px solid var(--cs-border-light); margin: 1rem 0; }
+  table.cs-table { border-collapse: collapse; font-size: 0.875rem; }
+  .cs-table th, .cs-table td { border: 1px solid var(--cs-border-light); padding: 0.35rem 0.5rem; text-align: start; vertical-align: top; }
+  .cs-table thead th { position: sticky; top: 0; background: #fff; z-index: 2; }
+  .cs-table tbody th { position: sticky; left: 0; background: #fff; z-index: 1; font-weight: 400; white-space: nowrap; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+  .cs-table thead th:first-child { left: 0; z-index: 3; }
+  .cs-heat td { text-align: center; min-width: 2.25rem; font-variant-numeric: tabular-nums; }
+  .cs-heat td.cs-diag { background: var(--cs-bg-light); }
+  .cs-heat thead th { text-align: center; }
+  .cs-legend-scale { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+  .cs-legend-scale span.bar { width: 10rem; height: 0.75rem; background: linear-gradient(to right, rgba(38,55,74,0), rgba(38,55,74,1)); border: 1px solid var(--cs-border-light); }
+  .cs-num { text-align: end !important; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<gcds-header lang-href="#" skip-to-href="#main-content"></gcds-header>
+
+<gcds-container size="xl" centered tag="main" id="main-content">
+  <div id="app"></div>
+</gcds-container>
+
+<div id="cs-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<p id="cs-card-help" class="sr-only"></p>
+
+<dialog id="cs-move-dialog" class="cs-dialog" aria-labelledby="cs-move-title">
+  <h2 id="cs-move-title"></h2>
+  <ul id="cs-move-list" class="cs-move-list"></ul>
+  <gcds-button id="cs-move-cancel" button-role="secondary"></gcds-button>
+</dialog>
+
+<gcds-footer display="compact"></gcds-footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================================================================
+     Language and strings
+     ====================================================================== */
+  const params = new URLSearchParams(location.search);
+  const LANG = params.get('lang') === 'fr' ? 'fr' : 'en';
+  const OTHER = LANG === 'fr' ? 'en' : 'fr';
+
+  const STRINGS = {
+    en: {
+      appName: 'Card sort',
+      // setup
+      setupTitle: 'Set up a card sort',
+      setupLead: 'Enter your cards and choose the type of sort. You will get a link to share with participants. Participants download their results and send them to you, then you load the files on the analysis page.',
+      goAnalyze: 'Go to results analysis',
+      loadStudy: 'Load an existing study file',
+      loadStudyHint: 'Optional. Choose a study file (.json) you downloaded from this page to edit it.',
+      sortType: 'Type of sort',
+      typeOpen: 'Open', typeOpenHint: 'Participants sort cards into groups they create and name themselves.',
+      typeClosed: 'Closed', typeClosedHint: 'Participants sort cards into categories you define.',
+      typeHybrid: 'Hybrid', typeHybridHint: 'Participants use your categories and can also create their own.',
+      studyTitle: 'Study title',
+      studyTitleHint: 'Participants see this as the page heading.',
+      instructions: 'Instructions (optional)',
+      instructionsHint: 'Leave blank to use the standard instructions for the type of sort.',
+      cards: 'Cards',
+      cardsHint: 'One card per line. To add a short description, type it after a vertical bar: Renew a passport | For adults. French lines must be in the same order as the English lines.',
+      categories: 'Categories',
+      categoriesHint: 'One category per line, in the same order in both languages.',
+      completion: 'Message after participants finish (optional)',
+      completionHint: 'Tell participants how to send you their results file, for example the email address to use.',
+      options: 'Options',
+      optRandomize: 'Show cards in a random order for each participant',
+      optAllowUnsorted: 'Let participants finish without sorting every card',
+      optAskId: 'Ask for a participant ID or name',
+      optComments: 'Ask for comments at the end',
+      english: 'English', french: 'French',
+      langSuffix: ' ({lang})',
+      createLink: 'Create study link',
+      downloadStudy: 'Download study file',
+      resetSetup: 'Clear form',
+      resetConfirm: 'Clear everything on this form?',
+      errorsTitle: 'Fix the following before continuing',
+      errTitle: 'Enter a study title in English or French.',
+      errCards: 'Enter at least 2 cards.',
+      errCategories: 'Enter at least 2 categories for a closed sort.',
+      errCategoriesHybrid: 'Enter at least 1 category for a hybrid sort.',
+      errLineCount: '{field}: the French list has {fr} lines but the English list has {en}. Each French line must match an English line.',
+      errLoad: 'That file is not a card sort study file.',
+      studyReady: 'Your study is ready',
+      studyReadyIntro: 'Share one of these links with participants. The whole study is stored in the link, so nothing needs to be uploaded.',
+      linkEn: 'Participant link (English)',
+      linkFr: 'Participant link (French)',
+      linkEdit: 'Edit link (keep this to change the study later)',
+      copy: 'Copy', copied: 'Copied', open: 'Open',
+      hostTitle: 'Prefer a shorter link?',
+      hostText: 'Download the study file, save it in the same folder as this page and share a link ending in ?study=your-file.json',
+      studyId: 'Study ID: {id}',
+      cardCount: '{n} cards',
+      // sort intro
+      defaultInstrOpen: 'Sort the cards into groups that make sense to you. Then give each group a name that describes the cards in it.\n\nThere are no right or wrong answers. Do what feels natural to you.',
+      defaultInstrClosed: 'Sort each card into the category where you would expect to find it.\n\nThere are no right or wrong answers. Do what feels natural to you.',
+      defaultInstrHybrid: 'Sort each card into the category where you would expect to find it. If none of the categories fit, create a new group and give it a name.\n\nThere are no right or wrong answers. Do what feels natural to you.',
+      howTitle: 'How it works',
+      how1: 'Drag a card into a group. You can also select a card, or tab to it and press Enter, to choose where it goes.',
+      how2Open: 'To start a new group, drop a card on “Create a new group”.',
+      how2Hybrid: 'If none of the categories fit, drop a card on “Create a new group”.',
+      how3: 'You can move cards as many times as you like. Your progress is saved in this browser.',
+      howTime: 'There are {n} cards. Most people take 10 to 20 minutes.',
+      participantId: 'Participant ID or name (optional)',
+      participantIdHint: 'Use the ID the researcher gave you, if you have one.',
+      start: 'Start sorting',
+      resume: 'Continue where you left off',
+      startOver: 'Start over',
+      startOverConfirm: 'Start over? Your cards will go back to the start.',
+      noStudy: 'This study link is not complete or is damaged. Ask the researcher for a new link.',
+      noStudyFile: 'The study file could not be loaded ({file}).',
+      // board
+      progress: '{done} of {total} cards sorted',
+      toSort: 'Cards to sort ({n})',
+      allSorted: 'All the cards are sorted. Select “I’m done” when you are happy with your groups.',
+      groupsHeading: 'Your groups',
+      categoriesHeading: 'Categories',
+      addGroup: 'Create a new group',
+      addGroupHint: 'Drop a card here',
+      groupName: 'Group name',
+      groupNamePlaceholder: 'Name this group',
+      deleteGroup: 'Delete group {name}',
+      deleteGroupConfirm: 'Delete this group? Its cards will go back to “Cards to sort”.',
+      unnamed: 'Unnamed group',
+      dropHere: 'Drag cards here',
+      nCards: '{n} cards', oneCard: '1 card',
+      done: 'I’m done',
+      cardHelp: 'Press Enter to choose where to move this card.',
+      moveTitle: 'Move “{card}” to:',
+      moveNew: '+ Create a new group',
+      moveBack: 'Back to cards to sort',
+      cancel: 'Cancel',
+      moved: '{card} moved to {dest}.',
+      groupCreated: 'New group created. Enter a name for it.',
+      groupDeleted: 'Group deleted. Its cards went back to cards to sort.',
+      finishErrors: 'You are not done yet',
+      errUnsorted: 'Sort all the cards. {n} left to sort.',
+      errUnnamed: 'Give every group a name. {n} groups have no name.',
+      // review
+      reviewTitle: 'Check your groups',
+      reviewLead: 'This is how you sorted the cards. Go back to make changes, or send your results.',
+      notSorted: 'Not sorted',
+      comments: 'Comments (optional)',
+      commentsHint: 'Was anything hard to sort? Were any cards unclear?',
+      back: 'Back to sorting',
+      submit: 'Finish and get my results',
+      // done
+      doneTitle: 'Thank you',
+      doneLead: 'You have finished the card sort.',
+      doneDefault: 'Download your results file and send it to the researcher.',
+      downloadJson: 'Download results (JSON)',
+      downloadCsv: 'Download results (CSV)',
+      copyResults: 'Copy results',
+      resultsCopied: 'Results copied to clipboard.',
+      newSession: 'Start a new session',
+      newSessionHint: 'For researchers running sessions on this device: this clears these results from the browser so the next participant can begin. Download the results first.',
+      newSessionConfirm: 'Clear these results from this browser and start a new session? Make sure you have downloaded them.',
+      // analysis
+      analyzeTitle: 'Card sort results analysis',
+      analyzeLead: 'Load the results files that participants sent you. Files stay on your computer; nothing is uploaded.',
+      goSetup: 'Set up a new card sort',
+      chooseFiles: 'Choose results files (.json)',
+      orDrop: 'or drop files here',
+      clearResults: 'Clear results',
+      skippedTitle: 'Some files were not loaded',
+      mixedTitle: 'Check your files',
+      skipped: '{file} was skipped: {reason}',
+      notResults: 'not a card sort results file',
+      duplicate: 'already loaded',
+      mixedStudies: 'These files come from {n} different studies. Results are combined by card ID, so only combine files from the same study.',
+      sumParticipants: 'participants', sumCards: 'cards', sumTime: 'median time', sumGroups: 'average groups', sumUnsorted: 'average cards not sorted',
+      simTitle: 'Similarity matrix',
+      simText: 'Each cell shows the percentage of participants who put both cards in the same group. Cards are ordered so that cards that are often grouped together are next to each other.',
+      simDownload: 'Download matrix (CSV)',
+      catTitle: 'Card placement by category',
+      catText: 'Percentage of participants who put each card in each of your categories. Agreement is the highest percentage for that card.',
+      createdGroups: 'Groups created by participants',
+      agreement: 'Agreement', card: 'Card', topCategory: 'Top category',
+      groupsTitle: 'Group names created by participants',
+      groupsText: 'Names are grouped when they match after ignoring capitals and extra spaces.',
+      groupNameCol: 'Group name', usedBy: 'Participants', commonCards: 'Most common cards',
+      partTitle: 'Participants',
+      partId: 'Participant', partDate: 'Completed', partTime: 'Time', partGroups: 'Groups', partUnsorted: 'Not sorted', partComments: 'Comments', partLang: 'Language',
+      rawDownload: 'Download all results (CSV)',
+      minutes: '{m} min', minSec: '{m} min {s} s',
+      none: 'None'
+    },
+    fr: {
+      appName: 'Tri de cartes',
+      setupTitle: 'Configurer un tri de cartes',
+      setupLead: 'Entrez vos cartes et choisissez le type de tri. Vous obtiendrez un lien à partager avec les participants. Les participants téléchargent leurs résultats et vous les envoient, puis vous chargez les fichiers dans la page d’analyse.',
+      goAnalyze: 'Aller à l’analyse des résultats',
+      loadStudy: 'Charger un fichier d’étude existant',
+      loadStudyHint: 'Facultatif. Choisissez un fichier d’étude (.json) téléchargé à partir de cette page pour le modifier.',
+      sortType: 'Type de tri',
+      typeOpen: 'Ouvert', typeOpenHint: 'Les participants classent les cartes dans des groupes qu’ils créent et nomment eux-mêmes.',
+      typeClosed: 'Fermé', typeClosedHint: 'Les participants classent les cartes dans les catégories que vous définissez.',
+      typeHybrid: 'Hybride', typeHybridHint: 'Les participants utilisent vos catégories et peuvent aussi créer les leurs.',
+      studyTitle: 'Titre de l’étude',
+      studyTitleHint: 'Les participants le voient comme titre de la page.',
+      instructions: 'Instructions (facultatif)',
+      instructionsHint: 'Laissez vide pour utiliser les instructions habituelles selon le type de tri.',
+      cards: 'Cartes',
+      cardsHint: 'Une carte par ligne. Pour ajouter une courte description, tapez-la après une barre verticale : Renouveler un passeport | Pour les adultes. Les lignes en français doivent suivre le même ordre que les lignes en anglais.',
+      categories: 'Catégories',
+      categoriesHint: 'Une catégorie par ligne, dans le même ordre dans les deux langues.',
+      completion: 'Message affiché à la fin (facultatif)',
+      completionHint: 'Expliquez aux participants comment vous envoyer leur fichier de résultats, par exemple l’adresse courriel à utiliser.',
+      options: 'Options',
+      optRandomize: 'Afficher les cartes dans un ordre aléatoire pour chaque participant',
+      optAllowUnsorted: 'Permettre aux participants de terminer sans classer toutes les cartes',
+      optAskId: 'Demander un identifiant ou un nom de participant',
+      optComments: 'Demander des commentaires à la fin',
+      english: 'anglais', french: 'français',
+      langSuffix: ' ({lang})',
+      createLink: 'Créer le lien de l’étude',
+      downloadStudy: 'Télécharger le fichier d’étude',
+      resetSetup: 'Effacer le formulaire',
+      resetConfirm: 'Effacer tout le contenu de ce formulaire?',
+      errorsTitle: 'Corrigez les éléments suivants avant de continuer',
+      errTitle: 'Entrez un titre d’étude en anglais ou en français.',
+      errCards: 'Entrez au moins 2 cartes.',
+      errCategories: 'Entrez au moins 2 catégories pour un tri fermé.',
+      errCategoriesHybrid: 'Entrez au moins 1 catégorie pour un tri hybride.',
+      errLineCount: '{field} : la liste en français compte {fr} lignes, mais la liste en anglais en compte {en}. Chaque ligne en français doit correspondre à une ligne en anglais.',
+      errLoad: 'Ce fichier n’est pas un fichier d’étude de tri de cartes.',
+      studyReady: 'Votre étude est prête',
+      studyReadyIntro: 'Partagez l’un de ces liens avec les participants. Toute l’étude est contenue dans le lien; rien n’a besoin d’être téléversé.',
+      linkEn: 'Lien pour les participants (anglais)',
+      linkFr: 'Lien pour les participants (français)',
+      linkEdit: 'Lien de modification (conservez-le pour modifier l’étude plus tard)',
+      copy: 'Copier', copied: 'Copié', open: 'Ouvrir',
+      hostTitle: 'Vous préférez un lien plus court?',
+      hostText: 'Téléchargez le fichier d’étude, enregistrez-le dans le même dossier que cette page et partagez un lien se terminant par ?study=votre-fichier.json',
+      studyId: 'ID de l’étude : {id}',
+      cardCount: '{n} cartes',
+      defaultInstrOpen: 'Classez les cartes dans des groupes qui ont du sens pour vous. Donnez ensuite à chaque groupe un nom qui décrit les cartes qu’il contient.\n\nIl n’y a pas de bonnes ou de mauvaises réponses. Faites ce qui vous semble naturel.',
+      defaultInstrClosed: 'Classez chaque carte dans la catégorie où vous vous attendriez à la trouver.\n\nIl n’y a pas de bonnes ou de mauvaises réponses. Faites ce qui vous semble naturel.',
+      defaultInstrHybrid: 'Classez chaque carte dans la catégorie où vous vous attendriez à la trouver. Si aucune catégorie ne convient, créez un nouveau groupe et donnez-lui un nom.\n\nIl n’y a pas de bonnes ou de mauvaises réponses. Faites ce qui vous semble naturel.',
+      howTitle: 'Comment ça fonctionne',
+      how1: 'Faites glisser une carte dans un groupe. Vous pouvez aussi sélectionner une carte, ou vous y rendre avec la touche Tab et appuyer sur Entrée, pour choisir où la placer.',
+      how2Open: 'Pour commencer un nouveau groupe, déposez une carte sur « Créer un nouveau groupe ».',
+      how2Hybrid: 'Si aucune catégorie ne convient, déposez une carte sur « Créer un nouveau groupe ».',
+      how3: 'Vous pouvez déplacer les cartes autant de fois que vous le voulez. Votre progression est enregistrée dans ce navigateur.',
+      howTime: 'Il y a {n} cartes. La plupart des gens prennent de 10 à 20 minutes.',
+      participantId: 'Identifiant ou nom du participant (facultatif)',
+      participantIdHint: 'Utilisez l’identifiant que le chercheur vous a donné, si vous en avez un.',
+      start: 'Commencer le tri',
+      resume: 'Reprendre là où vous étiez',
+      startOver: 'Recommencer',
+      startOverConfirm: 'Recommencer? Vos cartes retourneront au point de départ.',
+      noStudy: 'Ce lien d’étude est incomplet ou endommagé. Demandez un nouveau lien au chercheur.',
+      noStudyFile: 'Le fichier d’étude n’a pas pu être chargé ({file}).',
+      progress: '{done} cartes classées sur {total}',
+      toSort: 'Cartes à classer ({n})',
+      allSorted: 'Toutes les cartes sont classées. Sélectionnez « J’ai terminé » lorsque vos groupes vous conviennent.',
+      groupsHeading: 'Vos groupes',
+      categoriesHeading: 'Catégories',
+      addGroup: 'Créer un nouveau groupe',
+      addGroupHint: 'Déposez une carte ici',
+      groupName: 'Nom du groupe',
+      groupNamePlaceholder: 'Nommez ce groupe',
+      deleteGroup: 'Supprimer le groupe {name}',
+      deleteGroupConfirm: 'Supprimer ce groupe? Ses cartes retourneront dans « Cartes à classer ».',
+      unnamed: 'Groupe sans nom',
+      dropHere: 'Faites glisser des cartes ici',
+      nCards: '{n} cartes', oneCard: '1 carte',
+      done: 'J’ai terminé',
+      cardHelp: 'Appuyez sur Entrée pour choisir où déplacer cette carte.',
+      moveTitle: 'Déplacer « {card} » vers :',
+      moveNew: '+ Créer un nouveau groupe',
+      moveBack: 'Retour aux cartes à classer',
+      cancel: 'Annuler',
+      moved: '{card} déplacée vers {dest}.',
+      groupCreated: 'Nouveau groupe créé. Entrez un nom pour ce groupe.',
+      groupDeleted: 'Groupe supprimé. Ses cartes sont retournées dans les cartes à classer.',
+      finishErrors: 'Vous n’avez pas encore terminé',
+      errUnsorted: 'Classez toutes les cartes. Il en reste {n} à classer.',
+      errUnnamed: 'Donnez un nom à chaque groupe. {n} groupes n’ont pas de nom.',
+      reviewTitle: 'Vérifiez vos groupes',
+      reviewLead: 'Voici comment vous avez classé les cartes. Revenez en arrière pour apporter des changements, ou envoyez vos résultats.',
+      notSorted: 'Non classées',
+      comments: 'Commentaires (facultatif)',
+      commentsHint: 'Des cartes étaient-elles difficiles à classer? Certaines cartes n’étaient-elles pas claires?',
+      back: 'Retour au tri',
+      submit: 'Terminer et obtenir mes résultats',
+      doneTitle: 'Merci',
+      doneLead: 'Vous avez terminé le tri de cartes.',
+      doneDefault: 'Téléchargez votre fichier de résultats et envoyez-le au chercheur.',
+      downloadJson: 'Télécharger les résultats (JSON)',
+      downloadCsv: 'Télécharger les résultats (CSV)',
+      copyResults: 'Copier les résultats',
+      resultsCopied: 'Résultats copiés dans le presse-papiers.',
+      newSession: 'Commencer une nouvelle séance',
+      newSessionHint: 'Pour les chercheurs qui mènent des séances sur cet appareil : cette option efface ces résultats du navigateur pour que le prochain participant puisse commencer. Téléchargez d’abord les résultats.',
+      newSessionConfirm: 'Effacer ces résultats de ce navigateur et commencer une nouvelle séance? Assurez-vous de les avoir téléchargés.',
+      analyzeTitle: 'Analyse des résultats du tri de cartes',
+      analyzeLead: 'Chargez les fichiers de résultats que les participants vous ont envoyés. Les fichiers restent sur votre ordinateur; rien n’est téléversé.',
+      goSetup: 'Configurer un nouveau tri de cartes',
+      chooseFiles: 'Choisir les fichiers de résultats (.json)',
+      orDrop: 'ou déposez les fichiers ici',
+      clearResults: 'Effacer les résultats',
+      skippedTitle: 'Certains fichiers n’ont pas été chargés',
+      mixedTitle: 'Vérifiez vos fichiers',
+      skipped: '{file} a été ignoré : {reason}',
+      notResults: 'ce n’est pas un fichier de résultats de tri de cartes',
+      duplicate: 'déjà chargé',
+      mixedStudies: 'Ces fichiers proviennent de {n} études différentes. Les résultats sont combinés selon l’ID des cartes; combinez seulement des fichiers de la même étude.',
+      sumParticipants: 'participants', sumCards: 'cartes', sumTime: 'temps médian', sumGroups: 'groupes en moyenne', sumUnsorted: 'cartes non classées en moyenne',
+      simTitle: 'Matrice de similarité',
+      simText: 'Chaque cellule indique le pourcentage de participants qui ont mis les deux cartes dans le même groupe. Les cartes sont ordonnées de façon à ce que celles souvent regroupées soient côte à côte.',
+      simDownload: 'Télécharger la matrice (CSV)',
+      catTitle: 'Placement des cartes par catégorie',
+      catText: 'Pourcentage de participants qui ont mis chaque carte dans chacune de vos catégories. L’accord correspond au pourcentage le plus élevé pour cette carte.',
+      createdGroups: 'Groupes créés par les participants',
+      agreement: 'Accord', card: 'Carte', topCategory: 'Catégorie principale',
+      groupsTitle: 'Noms de groupes créés par les participants',
+      groupsText: 'Les noms sont regroupés lorsqu’ils sont identiques sans tenir compte des majuscules et des espaces superflues.',
+      groupNameCol: 'Nom du groupe', usedBy: 'Participants', commonCards: 'Cartes les plus fréquentes',
+      partTitle: 'Participants',
+      partId: 'Participant', partDate: 'Terminé le', partTime: 'Temps', partGroups: 'Groupes', partUnsorted: 'Non classées', partComments: 'Commentaires', partLang: 'Langue',
+      rawDownload: 'Télécharger tous les résultats (CSV)',
+      minutes: '{m} min', minSec: '{m} min {s} s',
+      none: 'Aucun'
+    }
+  };
+
+  function t(key, vars) {
+    let s = STRINGS[LANG][key];
+    if (s === undefined) s = STRINGS.en[key] !== undefined ? STRINGS.en[key] : key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m));
+    return s;
+  }
+  // Pick the current language from a {en, fr} object, falling back to the other one.
+  function L(obj) {
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[LANG] || obj[OTHER] || '';
+  }
+
+  /* ======================================================================
+     Small helpers
+     ====================================================================== */
+  // h('p', {class: 'x', onclick: fn}, 'text', childNode) — builds DOM without innerHTML.
+  function h(tag, attrs, ...children) {
+    const el = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'value' || k === 'checked') el[k] = v;
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const c of children.flat(Infinity)) {
+      if (c === null || c === undefined || c === false) continue;
+      el.append(c instanceof Node ? c : String(c));
+    }
+    return el;
+  }
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const app = $('#app');
+
+  function store(kind) {
+    return {
+      get(key) { try { const v = window[kind].getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+      set(key, val) { try { window[kind].setItem(key, JSON.stringify(val)); } catch (e) { /* storage full or blocked */ } },
+      remove(key) { try { window[kind].removeItem(key); } catch (e) { /* ignore */ } }
+    };
+  }
+  const local = store('localStorage');
+  const session = store('sessionStorage');
+
+  let liveTimer;
+  function announce(msg) {
+    const live = $('#cs-live');
+    live.textContent = '';
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => { live.textContent = msg; }, 50);
+  }
+
+  function setTitle(text) {
+    document.title = text + ' - ' + t('appName');
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function randomId(len) {
+    const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+    let s = '';
+    const bytes = crypto.getRandomValues(new Uint8Array(len));
+    for (const b of bytes) s += chars[b % chars.length];
+    return s;
+  }
+
+  function download(filename, text, type) {
+    const blob = new Blob([text], { type: type + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = h('textarea', { class: 'sr-only' });
+      ta.value = text;
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  function csvCell(v) {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(rows) {
+    // BOM so Excel opens accented characters correctly.
+    return '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  }
+
+  function fmtDuration(sec) {
+    if (!isFinite(sec) || sec < 0) return '–';
+    const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    return s ? t('minSec', { m, s }) : t('minutes', { m });
+  }
+  function fmtDate(iso) {
+    if (!iso) return '–';
+    const d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleString(LANG === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function slug(s) {
+    return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  }
+
+  // GCDS components ------------------------------------------------------
+  function gButton(label, onclick, opts) {
+    opts = opts || {};
+    const b = h('gcds-button', {
+      'button-role': opts.role || 'primary',
+      size: opts.size,
+      type: opts.href ? 'link' : 'button',
+      href: opts.href,
+      target: opts.target,
+      id: opts.id
+    }, label);
+    if (onclick) b.addEventListener('click', onclick);
+    return b;
+  }
+  function gHeading(tag, text, attrs) {
+    return h('gcds-heading', Object.assign({ tag: tag }, attrs || {}), text);
+  }
+  function gNotice(type, title, items) {
+    // Wrapped so it can take focus; the gcds-notice host doesn't.
+    return h('div', { class: 'cs-notice', tabindex: '-1' },
+      h('gcds-notice', { type: type, 'notice-title-tag': 'h2', 'notice-title': title },
+        items.length === 1 ? h('gcds-text', null, items[0]) : h('ul', null, items.map(i => h('li', null, i)))));
+  }
+
+  /* ======================================================================
+     Study encoding (study config <-> URL hash)
+     ====================================================================== */
+  function bytesToB64url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlToBytes(s) {
+    s = s.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  async function pipe(bytes, stream) {
+    const out = new Blob([bytes]).stream().pipeThrough(stream);
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  }
+  // "z." prefix = deflate-compressed (shorter links); "j." = plain JSON for browsers without CompressionStream.
+  async function encodeStudy(study) {
+    const bytes = new TextEncoder().encode(JSON.stringify(study));
+    if (typeof CompressionStream !== 'undefined') {
+      try { return 'z.' + bytesToB64url(await pipe(bytes, new CompressionStream('deflate-raw'))); } catch (e) { /* fall through */ }
+    }
+    return 'j.' + bytesToB64url(bytes);
+  }
+  async function decodeStudy(str) {
+    const [kind, data] = [str.slice(0, 2), str.slice(2)];
+    let bytes = b64urlToBytes(data);
+    if (kind === 'z.') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    else if (kind !== 'j.') throw new Error('Unknown encoding');
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function isStudy(s) {
+    return s && typeof s === 'object' && ['open', 'closed', 'hybrid'].includes(s.type) &&
+      Array.isArray(s.cards) && s.cards.length > 0 && s.cards.every(c => c && c.id && c.label);
+  }
+  function normalizeStudy(s) {
+    s.categories = Array.isArray(s.categories) ? s.categories : [];
+    s.options = Object.assign({ randomize: true, allowUnsorted: false, askParticipantId: true, allowComments: true }, s.options || {});
+    s.title = s.title || {};
+    s.id = s.id || randomId(8);
+    return s;
+  }
+
+  function hashStudyParam() {
+    const m = location.hash.match(/[#&]s=([^&]+)/);
+    return m ? m[1] : null;
+  }
+
+  async function loadStudyFromUrl() {
+    const encoded = hashStudyParam();
+    if (encoded) {
+      const s = await decodeStudy(encoded);
+      if (!isStudy(s)) throw new Error('invalid');
+      return normalizeStudy(s);
+    }
+    const file = params.get('study');
+    if (file) {
+      // Only load from this site, relative to this page.
+      const url = new URL(file, location.href);
+      if (url.origin !== location.origin && location.protocol !== 'file:') throw new Error('file');
+      const res = await fetch(url.href, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('file');
+      const s = await res.json();
+      if (!isStudy(s)) throw new Error('invalid');
+      return normalizeStudy(s);
+    }
+    return null;
+  }
+
+  function pageUrl(query, hash) {
+    const base = location.origin === 'null' || location.protocol === 'file:' ? location.href.split(/[?#]/)[0] : location.origin + location.pathname;
+    const qs = new URLSearchParams(query).toString();
+    return base + (qs ? '?' + qs : '') + (hash ? '#' + hash : '');
+  }
+
+  function setLangToggle() {
+    const p = new URLSearchParams(location.search);
+    if (OTHER === 'en') p.delete('lang'); else p.set('lang', OTHER);
+    const qs = p.toString();
+    const href = location.pathname + (qs ? '?' + qs : '') + location.hash;
+    $('gcds-header').setAttribute('lang-href', href);
+  }
+
+  /* ======================================================================
+     SETUP VIEW
+     ====================================================================== */
+  const SETUP_DRAFT_KEY = 'cardsort:setup-draft';
+
+  function parseLines(text) {
+    return String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  }
+  function splitCardLine(line) {
+    const i = line.indexOf('|');
+    return i === -1 ? [line, ''] : [line.slice(0, i).trim(), line.slice(i + 1).trim()];
+  }
+
+  function studyToForm(s) {
+    const cardLine = (c, lang) => {
+      const label = c.label[lang] || '';
+      const desc = c.desc ? c.desc[lang] || '' : '';
+      return desc ? label + ' | ' + desc : label;
+    };
+    const hasFr = s.cards.some(c => c.label.fr);
+    const catHasFr = s.categories.some(c => c.label.fr);
+    return {
+      id: s.id,
+      type: s.type,
+      titleEn: s.title.en || '', titleFr: s.title.fr || '',
+      instrEn: (s.instructions && s.instructions.en) || '', instrFr: (s.instructions && s.instructions.fr) || '',
+      cardsEn: s.cards.map(c => cardLine(c, 'en')).join('\n'),
+      cardsFr: hasFr ? s.cards.map(c => cardLine(c, 'fr')).join('\n') : '',
+      catsEn: s.categories.map(c => c.label.en || '').join('\n'),
+      catsFr: catHasFr ? s.categories.map(c => c.label.fr || '').join('\n') : '',
+      doneEn: (s.completion && s.completion.en) || '', doneFr: (s.completion && s.completion.fr) || '',
+      randomize: !!s.options.randomize, allowUnsorted: !!s.options.allowUnsorted,
+      askParticipantId: !!s.options.askParticipantId, allowComments: !!s.options.allowComments
+    };
+  }
+
+  function formToStudy(f) {
+    const errors = [];
+    const en = parseLines(f.cardsEn), fr = parseLines(f.cardsFr);
+    const cEn = parseLines(f.catsEn), cFr = parseLines(f.catsFr);
+    if (!f.titleEn.trim() && !f.titleFr.trim()) errors.push(t('errTitle'));
+    const cardCount = Math.max(en.length, fr.length);
+    if (cardCount < 2) errors.push(t('errCards'));
+    if (en.length && fr.length && en.length !== fr.length) errors.push(t('errLineCount', { field: t('cards'), en: en.length, fr: fr.length }));
+    if (f.type !== 'open') {
+      const catCount = Math.max(cEn.length, cFr.length);
+      if (f.type === 'closed' && catCount < 2) errors.push(t('errCategories'));
+      if (f.type === 'hybrid' && catCount < 1) errors.push(t('errCategoriesHybrid'));
+      if (cEn.length && cFr.length && cEn.length !== cFr.length) errors.push(t('errLineCount', { field: t('categories'), en: cEn.length, fr: cFr.length }));
+    }
+    if (errors.length) return { errors };
+
+    const pick = (o) => { const r = {}; if (o.en) r.en = o.en; if (o.fr) r.fr = o.fr; return r; };
+    const cards = [];
+    for (let i = 0; i < cardCount; i++) {
+      const [le, de] = en[i] ? splitCardLine(en[i]) : ['', ''];
+      const [lf, df] = fr[i] ? splitCardLine(fr[i]) : ['', ''];
+      const card = { id: 'c' + (i + 1), label: pick({ en: le, fr: lf }) };
+      if (de || df) card.desc = pick({ en: de, fr: df });
+      cards.push(card);
+    }
+    const categories = [];
+    if (f.type !== 'open') {
+      const n = Math.max(cEn.length, cFr.length);
+      for (let i = 0; i < n; i++) categories.push({ id: 'k' + (i + 1), label: pick({ en: cEn[i] || '', fr: cFr[i] || '' }) });
+    }
+    const study = {
+      tool: 'card-sort', version: 1,
+      id: f.id || randomId(8),
+      type: f.type,
+      title: pick({ en: f.titleEn.trim(), fr: f.titleFr.trim() }),
+      cards, categories,
+      options: { randomize: f.randomize, allowUnsorted: f.allowUnsorted, askParticipantId: f.askParticipantId, allowComments: f.allowComments }
+    };
+    const instr = pick({ en: f.instrEn.trim(), fr: f.instrFr.trim() });
+    if (Object.keys(instr).length) study.instructions = instr;
+    const done = pick({ en: f.doneEn.trim(), fr: f.doneFr.trim() });
+    if (Object.keys(done).length) study.completion = done;
+    return { study };
+  }
+
+  function emptyForm() {
+    return {
+      id: randomId(8), type: 'open', titleEn: '', titleFr: '', instrEn: '', instrFr: '',
+      cardsEn: '', cardsFr: '', catsEn: '', catsFr: '', doneEn: '', doneFr: '',
+      randomize: true, allowUnsorted: false, askParticipantId: true, allowComments: true
+    };
+  }
+
+  async function renderSetup() {
+    setTitle(t('setupTitle'));
+    // Restore a draft (e.g. after switching language) unless a different study is in the link.
+    const source = hashStudyParam() || params.get('study') || '';
+    let form = null;
+    const draft = local.get(SETUP_DRAFT_KEY);
+    if (draft && draft.source === source) form = draft.form;
+    if (!form && source) {
+      try { const s = await loadStudyFromUrl(); if (s) form = studyToForm(s); } catch (e) { /* fall back to empty */ }
+    }
+    form = Object.assign(emptyForm(), form || {});
+
+    const saveDraft = () => local.set(SETUP_DRAFT_KEY, { source, form });
+    const errorBox = h('div');
+    const output = h('div', { 'aria-live': 'polite' });
+
+    const textInput = (key, label, hint, lang) => {
+      const id = 'f-' + key;
+      return h('div', { class: 'cs-field' },
+        h('label', { for: id }, label),
+        hint ? h('span', { class: 'cs-hint', id: id + '-hint' }, hint) : null,
+        h('input', { class: 'cs-input', id, type: 'text', lang, value: form[key], 'aria-describedby': hint ? id + '-hint' : null,
+          oninput: e => { form[key] = e.target.value; saveDraft(); } }));
+    };
+    const textArea = (key, label, hint, lang, rows) => {
+      const id = 'f-' + key;
+      return h('div', { class: 'cs-field' },
+        h('label', { for: id }, label),
+        hint ? h('span', { class: 'cs-hint', id: id + '-hint' }, hint) : null,
+        h('textarea', { class: 'cs-textarea', id, lang, rows: rows || 6, value: form[key], 'aria-describedby': hint ? id + '-hint' : null,
+          oninput: e => { form[key] = e.target.value; saveDraft(); if (key.startsWith('cards')) updateCount(); } }));
+    };
+    const bilingual = (kind, keyEn, keyFr, label, hint, rows) => {
+      const make = kind === 'input' ? textInput : textArea;
+      return h('div', { class: 'cs-two-col' },
+        make(keyEn, label + t('langSuffix', { lang: t('english') }), hint, 'en', rows),
+        make(keyFr, label + t('langSuffix', { lang: t('french') }), hint, 'fr', rows));
+    };
+    const checkbox = (key, label) => h('div', { class: 'cs-choice' },
+      h('input', { type: 'checkbox', id: 'f-' + key, checked: form[key], onchange: e => { form[key] = e.target.checked; saveDraft(); } }),
+      h('label', { for: 'f-' + key }, label));
+
+    const countEl = h('p', { class: 'cs-hint' });
+    function updateCount() {
+      const n = Math.max(parseLines(form.cardsEn).length, parseLines(form.cardsFr).length);
+      countEl.textContent = t('cardCount', { n });
+    }
+    updateCount();
+
+    const catSection = h('div', { class: 'cs-section' },
+      gHeading('h2', t('categories')),
+      bilingual('textarea', 'catsEn', 'catsFr', t('categories'), t('categoriesHint'), 6));
+    const showCats = () => { catSection.hidden = form.type === 'open'; };
+    showCats();
+
+    const typeRadio = (value, label, hint) => h('div', { class: 'cs-choice' },
+      h('input', { type: 'radio', name: 'sort-type', id: 'type-' + value, value, checked: form.type === value,
+        'aria-describedby': 'type-' + value + '-hint',
+        onchange: () => { form.type = value; saveDraft(); showCats(); } }),
+      h('div', null, h('label', { for: 'type-' + value }, label), h('span', { class: 'cs-hint', id: 'type-' + value + '-hint' }, hint)));
+
+    const fileInput = h('input', { type: 'file', id: 'f-load', accept: '.json,application/json', 'aria-describedby': 'f-load-hint',
+      onchange: async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const s = JSON.parse(await file.text());
+          if (!isStudy(s)) throw new Error('invalid');
+          local.set(SETUP_DRAFT_KEY, { source, form: studyToForm(normalizeStudy(s)) });
+          renderSetup();
+        } catch (err) {
+          errorBox.replaceChildren(gNotice('danger', t('errorsTitle'), [t('errLoad')]));
+        }
+      } });
+
+    async function create() {
+      const { study, errors } = formToStudy(form);
+      output.replaceChildren();
+      if (errors) {
+        const n = gNotice('danger', t('errorsTitle'), errors);
+        errorBox.replaceChildren(n);
+        n.scrollIntoView({ block: 'start' });
+        n.focus();
+        return null;
+      }
+      errorBox.replaceChildren();
+      const enc = await encodeStudy(study);
+      const links = [];
+      if (study.title.en || study.cards.some(c => c.label.en)) links.push([t('linkEn'), pageUrl({}, 's=' + enc)]);
+      if (study.title.fr || study.cards.some(c => c.label.fr)) links.push([t('linkFr'), pageUrl({ lang: 'fr' }, 's=' + enc)]);
+      links.push([t('linkEdit'), pageUrl(LANG === 'fr' ? { view: 'setup', lang: 'fr' } : { view: 'setup' }, 's=' + enc)]);
+
+      const copyRow = ([label, url], i) => {
+        const id = 'link-' + i;
+        const input = h('input', { class: 'cs-input', id, type: 'text', readonly: true, value: url, onfocus: e => e.target.select() });
+        const copyBtn = gButton(t('copy'), async () => {
+          if (await copyText(url)) { copyBtn.textContent = t('copied'); announce(t('copied')); setTimeout(() => { copyBtn.textContent = t('copy'); }, 2000); }
+        }, { role: 'secondary', size: 'small' });
+        return h('div', { class: 'cs-field' }, h('label', { for: id }, label),
+          h('div', { class: 'cs-copy-row' }, input, copyBtn, gButton(t('open'), null, { role: 'secondary', size: 'small', href: url, target: '_blank' })));
+      };
+
+      const heading = h('div', { class: 'cs-notice', tabindex: '-1' }, gHeading('h2', t('studyReady')));
+      output.replaceChildren(h('div', { class: 'cs-section' },
+        heading,
+        h('gcds-text', null, t('studyReadyIntro')),
+        h('p', { class: 'cs-muted' }, t('studyId', { id: study.id }) + ' · ' + t('cardCount', { n: study.cards.length })),
+        links.map(copyRow),
+        gHeading('h3', t('hostTitle')),
+        h('gcds-text', null, t('hostText')),
+        h('div', { class: 'cs-actions' }, gButton(t('downloadStudy'), () => downloadStudy(study), { role: 'secondary' }))));
+      heading.scrollIntoView({ block: 'start' });
+      heading.focus();
+      return study;
+    }
+
+    function downloadStudy(study) {
+      download('card-sort-study-' + (slug(L(study.title)) || study.id) + '.json', JSON.stringify(study, null, 2), 'application/json');
+    }
+
+    app.replaceChildren(
+      gHeading('h1', t('setupTitle')),
+      h('p', { class: 'cs-lead' }, t('setupLead')),
+      h('p', null, h('a', { href: pageUrl(LANG === 'fr' ? { view: 'analyze', lang: 'fr' } : { view: 'analyze' }) }, t('goAnalyze'))),
+      errorBox,
+      h('div', { class: 'cs-field' },
+        h('label', { for: 'f-load' }, t('loadStudy')),
+        h('span', { class: 'cs-hint', id: 'f-load-hint' }, t('loadStudyHint')),
+        fileInput),
+
+      h('div', { class: 'cs-section' },
+        h('fieldset', { class: 'cs-fieldset' },
+          h('legend', { class: 'cs-legend' }, t('sortType')),
+          typeRadio('open', t('typeOpen'), t('typeOpenHint')),
+          typeRadio('closed', t('typeClosed'), t('typeClosedHint')),
+          typeRadio('hybrid', t('typeHybrid'), t('typeHybridHint')))),
+
+      h('div', { class: 'cs-section' },
+        bilingual('input', 'titleEn', 'titleFr', t('studyTitle'), t('studyTitleHint')),
+        bilingual('textarea', 'instrEn', 'instrFr', t('instructions'), t('instructionsHint'), 4)),
+
+      h('div', { class: 'cs-section' },
+        gHeading('h2', t('cards')),
+        bilingual('textarea', 'cardsEn', 'cardsFr', t('cards'), t('cardsHint'), 14),
+        countEl),
+
+      catSection,
+
+      h('div', { class: 'cs-section' },
+        h('fieldset', { class: 'cs-fieldset' },
+          h('legend', { class: 'cs-legend' }, t('options')),
+          checkbox('randomize', t('optRandomize')),
+          checkbox('allowUnsorted', t('optAllowUnsorted')),
+          checkbox('askParticipantId', t('optAskId')),
+          checkbox('allowComments', t('optComments'))),
+        bilingual('textarea', 'doneEn', 'doneFr', t('completion'), t('completionHint'), 3)),
+
+      h('div', { class: 'cs-actions' },
+        gButton(t('createLink'), create),
+        gButton(t('downloadStudy'), async () => { const s = await create(); if (s) downloadStudy(s); }, { role: 'secondary' }),
+        gButton(t('resetSetup'), () => {
+          if (!confirm(t('resetConfirm'))) return;
+          local.remove(SETUP_DRAFT_KEY);
+          history.replaceState(null, '', pageUrl(LANG === 'fr' ? { view: 'setup', lang: 'fr' } : { view: 'setup' }));
+          setLangToggle();
+          renderSetup();
+        }, { role: 'secondary' })),
+      output
+    );
+  }
+
+  /* ======================================================================
+     PARTICIPANT VIEW
+     ====================================================================== */
+  let study = null;
+  let state = null;   // { stage, participantId, startedAt, groups:[{id,name,predefined,cards}], unsorted:[ids], comments, result, nextGroup }
+  let cardsById = {};
+  let pendingError = null;
+
+  const stateKey = () => 'cardsort:' + study.id;
+  const save = () => local.set(stateKey(), state);
+  const cardLabel = id => (cardsById[id] ? L(cardsById[id].label) : id);
+  const groupName = g => (g.predefined ? L(catLabel(g.id)) : g.name.trim() || t('unnamed'));
+  function catLabel(id) {
+    const c = study.categories.find(k => k.id === id);
+    return c ? c.label : id;
+  }
+  const allowCreate = () => study.type !== 'closed';
+
+  function freshState() {
+    const ids = study.cards.map(c => c.id);
+    return {
+      stage: 'intro',
+      participantId: '',
+      startedAt: null,
+      unsorted: study.options.randomize ? shuffle(ids) : ids,
+      groups: study.type === 'open' ? [] : study.categories.map(c => ({ id: c.id, name: '', predefined: true, cards: [] })),
+      comments: '',
+      nextGroup: 1
+    };
+  }
+
+  // Make sure a saved state still matches the study's cards (e.g. study edited, same ID).
+  function reconcile(s) {
+    const valid = new Set(study.cards.map(c => c.id));
+    const seen = new Set();
+    const keep = id => valid.has(id) && !seen.has(id) && seen.add(id);
+    s.groups.forEach(g => { g.cards = g.cards.filter(keep); });
+    s.unsorted = s.unsorted.filter(keep);
+    study.cards.forEach(c => { if (!seen.has(c.id)) s.unsorted.push(c.id); });
+    return s;
+  }
+
+  async function renderParticipant() {
+    try {
+      study = await loadStudyFromUrl();
+    } catch (e) {
+      setTitle(t('appName'));
+      app.replaceChildren(gHeading('h1', t('appName')),
+        gNotice('danger', t('appName'), [e.message === 'file' ? t('noStudyFile', { file: params.get('study') }) : t('noStudy')]));
+      return;
+    }
+    cardsById = Object.fromEntries(study.cards.map(c => [c.id, c]));
+    $('#cs-card-help').textContent = t('cardHelp');
+    const saved = local.get(stateKey());
+    state = saved && saved.groups ? reconcile(saved) : freshState();
+    route();
+  }
+
+  function route() {
+    if (state.stage === 'sort') renderBoard();
+    else if (state.stage === 'review') renderReview();
+    else if (state.stage === 'done') renderDone();
+    else renderIntro();
+    window.scrollTo(0, 0);
+  }
+
+  function instructionsText() {
+    const custom = study.instructions && L(study.instructions);
+    if (custom) return custom;
+    return t(study.type === 'open' ? 'defaultInstrOpen' : study.type === 'closed' ? 'defaultInstrClosed' : 'defaultInstrHybrid');
+  }
+
+  function renderIntro() {
+    const title = L(study.title) || t('appName');
+    setTitle(title);
+    const inProgress = state.startedAt && (state.groups.some(g => g.cards.length) || state.groups.some(g => !g.predefined));
+    const idInput = h('input', { class: 'cs-input', id: 'participant-id', type: 'text', autocomplete: 'off', value: state.participantId,
+      'aria-describedby': 'participant-id-hint' });
+    const begin = () => {
+      state.participantId = idInput.value.trim();
+      state.startedAt = state.startedAt || new Date().toISOString();
+      state.stage = 'sort';
+      save();
+      route();
+    };
+    app.replaceChildren(
+      gHeading('h1', title),
+      h('div', { class: 'cs-prose cs-lead' }, instructionsText().split(/\n{2,}/).map(p => h('p', null, p))),
+      gHeading('h2', t('howTitle')),
+      h('ul', { class: 'cs-prose' },
+        h('li', null, t('how1')),
+        study.type === 'open' ? h('li', null, t('how2Open')) : study.type === 'hybrid' ? h('li', null, t('how2Hybrid')) : null,
+        h('li', null, t('how3'))),
+      h('p', { class: 'cs-prose' }, t('howTime', { n: study.cards.length })),
+      study.options.askParticipantId ? h('div', { class: 'cs-field' },
+        h('label', { for: 'participant-id' }, t('participantId')),
+        h('span', { class: 'cs-hint', id: 'participant-id-hint' }, t('participantIdHint')),
+        idInput) : null,
+      h('div', { class: 'cs-actions' },
+        gButton(inProgress ? t('resume') : t('start'), begin),
+        inProgress ? gButton(t('startOver'), () => {
+          if (!confirm(t('startOverConfirm'))) return;
+          state = freshState();
+          save();
+          route();
+        }, { role: 'secondary' }) : null)
+    );
+  }
+
+  // --- board -------------------------------------------------------------
+  function findLocation(cardId) {
+    if (state.unsorted.includes(cardId)) return 'unsorted';
+    const g = state.groups.find(g => g.cards.includes(cardId));
+    return g ? g.id : null;
+  }
+
+  function newGroup() {
+    const g = { id: 'g' + state.nextGroup++, name: '', predefined: false, cards: [] };
+    state.groups.push(g);
+    return g;
+  }
+
+  // Move a card to 'unsorted', a group id, or 'new'. Returns the destination id.
+  function moveCard(cardId, dest) {
+    const from = findLocation(cardId);
+    if (dest === from) return dest;
+    if (dest === 'new') dest = newGroup().id;
+    if (from === 'unsorted') state.unsorted = state.unsorted.filter(id => id !== cardId);
+    else if (from) { const g = state.groups.find(g => g.id === from); g.cards = g.cards.filter(id => id !== cardId); }
+    if (dest === 'unsorted') state.unsorted.push(cardId);
+    else state.groups.find(g => g.id === dest).cards.push(cardId);
+    save();
+    return dest;
+  }
+
+  // After a move, re-render and either focus the new group's name field or the moved card.
+  function afterMove(cardId, dest, wasNew, focusCard) {
+    renderBoard();
+    const g = state.groups.find(x => x.id === dest);
+    if (wasNew) {
+      const input = $('#name-' + dest);
+      if (input) { input.focus(); announce(t('moved', { card: cardLabel(cardId), dest: t('unnamed') }) + ' ' + t('groupCreated')); }
+      return;
+    }
+    announce(t('moved', { card: cardLabel(cardId), dest: dest === 'unsorted' ? t('toSort', { n: state.unsorted.length }) : groupName(g) }));
+    if (focusCard) {
+      const btn = document.querySelector('.cs-card[data-card="' + cardId + '"]');
+      if (btn) btn.focus();
+    }
+  }
+
+  function cardEl(id) {
+    const c = cardsById[id];
+    const desc = c.desc ? L(c.desc) : '';
+    return h('li', null, h('button', { type: 'button', class: 'cs-card', 'data-card': id, 'aria-describedby': 'cs-card-help' },
+      L(c.label), desc ? h('span', { class: 'cs-card-desc' }, desc) : null));
+  }
+
+  function countText(n) { return n === 1 ? t('oneCard') : t('nCards', { n }); }
+
+  function groupEl(g) {
+    const headId = 'head-' + g.id;
+    let head;
+    if (g.predefined) {
+      head = h('h3', { id: headId }, L(catLabel(g.id)));
+    } else {
+      head = h('input', { class: 'cs-input' + (pendingError && !g.name.trim() && g.cards.length ? ' cs-invalid' : ''),
+        id: 'name-' + g.id, type: 'text', value: g.name, placeholder: t('groupNamePlaceholder'), 'aria-label': t('groupName'),
+        autocomplete: 'off',
+        oninput: e => { g.name = e.target.value; e.target.classList.remove('cs-invalid'); save(); } });
+    }
+    return h('section', { class: 'cs-group', 'data-drop': g.id, 'aria-labelledby': g.predefined ? headId : null, 'aria-label': g.predefined ? null : groupName(g) },
+      h('div', { class: 'cs-group-head' },
+        head,
+        h('span', { class: 'cs-count' }, countText(g.cards.length)),
+        g.predefined ? null : h('button', { type: 'button', class: 'cs-icon-btn', 'aria-label': t('deleteGroup', { name: groupName(g) }), title: t('deleteGroup', { name: groupName(g) }),
+          onclick: () => deleteGroup(g) }, '×')),
+      g.cards.length ? h('ul', { class: 'cs-card-list' }, g.cards.map(cardEl)) : h('p', { class: 'cs-empty' }, t('dropHere')));
+  }
+
+  function deleteGroup(g) {
+    if (g.cards.length && !confirm(t('deleteGroupConfirm'))) return;
+    state.unsorted.push(...g.cards);
+    state.groups = state.groups.filter(x => x !== g);
+    save();
+    renderBoard();
+    announce(t('groupDeleted'));
+    const first = document.querySelector('.cs-card') || $('#cs-done');
+    if (first) first.focus();
+  }
+
+  function renderBoard() {
+    setTitle(L(study.title) || t('appName'));
+    const total = study.cards.length, done = total - state.unsorted.length;
+    const errorBox = h('div');
+    if (pendingError) errorBox.append(pendingError);
+
+    const unsorted = h('section', { class: 'cs-unsorted', 'data-drop': 'unsorted', 'aria-labelledby': 'unsorted-h' },
+      h('h2', { id: 'unsorted-h' }, t('toSort', { n: state.unsorted.length })),
+      state.unsorted.length ? h('ul', { class: 'cs-card-list' }, state.unsorted.map(cardEl)) : h('p', { class: 'cs-empty' }, t('allSorted')));
+
+    const groups = h('div', { class: 'cs-groups' }, state.groups.map(groupEl),
+      allowCreate() ? h('button', { type: 'button', class: 'cs-new-group', 'data-drop': 'new',
+        onclick: () => { const g = newGroup(); save(); renderBoard(); const i = $('#name-' + g.id); if (i) i.focus(); announce(t('groupCreated')); } },
+        h('strong', null, '+ ' + t('addGroup')), h('span', { class: 'cs-muted' }, t('addGroupHint'))) : null);
+
+    app.replaceChildren(
+      gHeading('h1', L(study.title) || t('appName'), { 'margin-bottom': '0' }),
+      h('div', { class: 'cs-toolbar' },
+        h('div', { class: 'cs-progress' }, t('progress', { done, total }),
+          h('span', { class: 'cs-progress-bar', 'aria-hidden': 'true' }, h('span', { style: 'width:' + (total ? (done / total) * 100 : 0) + '%' }))),
+        gButton(t('done'), finish, { id: 'cs-done' })),
+      errorBox,
+      h('div', { class: 'cs-board' },
+        unsorted,
+        h('div', { class: 'cs-groups-col' },
+          h('h2', null, study.type === 'open' ? t('groupsHeading') : t('categoriesHeading')),
+          groups))
+    );
+  }
+
+  function finish() {
+    const errors = [];
+    if (state.unsorted.length && !study.options.allowUnsorted) errors.push(t('errUnsorted', { n: state.unsorted.length }));
+    const unnamed = state.groups.filter(g => !g.predefined && g.cards.length && !g.name.trim()).length;
+    if (unnamed) errors.push(t('errUnnamed', { n: unnamed }));
+    if (errors.length) {
+      pendingError = gNotice('danger', t('finishErrors'), errors);
+      renderBoard();
+      pendingError.scrollIntoView({ block: 'center' });
+      pendingError.focus();
+      return;
+    }
+    pendingError = null;
+    // Empty groups the participant made but didn't use aren't part of the answer.
+    state.groups = state.groups.filter(g => g.predefined || g.cards.length);
+    state.stage = 'review';
+    save();
+    route();
+  }
+
+  // --- move dialog (keyboard, tap and screen reader alternative to dragging) ---
+  const dialog = $('#cs-move-dialog');
+  let dialogCard = null;
+  $('#cs-move-cancel').textContent = t('cancel');
+  $('#cs-move-cancel').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    if (dialogCard) {
+      const btn = document.querySelector('.cs-card[data-card="' + dialogCard + '"]');
+      if (btn && !dialog.dataset.moved) btn.focus();
+    }
+    dialogCard = null;
+  });
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+
+  function openMoveDialog(cardId) {
+    dialogCard = cardId;
+    delete dialog.dataset.moved;
+    const from = findLocation(cardId);
+    $('#cs-move-title').textContent = t('moveTitle', { card: cardLabel(cardId) });
+    const choose = dest => () => {
+      const wasNew = dest === 'new';
+      const final = moveCard(cardId, dest);
+      dialog.dataset.moved = '1';
+      dialog.close();
+      afterMove(cardId, final, wasNew, true);
+    };
+    const items = state.groups.filter(g => g.id !== from)
+      .map(g => h('li', null, h('button', { type: 'button', onclick: choose(g.id) }, groupName(g) + ' (' + countText(g.cards.length) + ')')));
+    if (allowCreate()) items.push(h('li', null, h('button', { type: 'button', class: 'cs-move-new', onclick: choose('new') }, t('moveNew'))));
+    if (from !== 'unsorted') items.push(h('li', null, h('button', { type: 'button', onclick: choose('unsorted') }, t('moveBack'))));
+    $('#cs-move-list').replaceChildren(...items);
+    dialog.showModal();
+    const first = $('#cs-move-list button');
+    if (first) first.focus();
+  }
+
+  // --- pointer drag and drop ------------------------------------------------
+  // Mouse and pen drag right away; touch drags after a short press so the page can still scroll.
+  let drag = null;
+  let suppressClick = false;
+  const DRAG_DIST = 6, LONG_PRESS = 250;
+
+  app.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.cs-card');
+    if (!card || e.button !== 0 || state === null || state.stage !== 'sort') return;
+    drag = { card, id: card.dataset.card, x: e.clientX, y: e.clientY, pointerId: e.pointerId, active: false, touch: e.pointerType === 'touch', ready: e.pointerType !== 'touch' };
+    if (drag.touch) drag.timer = setTimeout(() => { if (drag) { drag.ready = true; startDrag(drag.x, drag.y); } }, LONG_PRESS);
+  });
+
+  function startDrag(x, y) {
+    if (!drag || drag.active) return;
+    drag.active = true;
+    const r = drag.card.getBoundingClientRect();
+    drag.offX = x - r.left; drag.offY = y - r.top;
+    const ghost = drag.card.cloneNode(true);
+    ghost.classList.add('cs-ghost');
+    ghost.removeAttribute('data-card');
+    ghost.style.width = r.width + 'px';
+    document.body.append(ghost);
+    drag.ghost = ghost;
+    drag.card.classList.add('is-dragging');
+    document.body.classList.add('cs-dragging');
+    try { drag.card.setPointerCapture(drag.pointerId); } catch (err) { /* ignore */ }
+    moveGhost(x, y);
+  }
+
+  function moveGhost(x, y) {
+    drag.ghost.style.left = (x - drag.offX) + 'px';
+    drag.ghost.style.top = (y - drag.offY) + 'px';
+    const under = document.elementFromPoint(x, y);
+    const target = under ? under.closest('[data-drop]') : null;
+    if (target !== drag.target) {
+      if (drag.target) drag.target.classList.remove('is-drop-target');
+      if (target) target.classList.add('is-drop-target');
+      drag.target = target;
+    }
+    // Scroll the page when dragging near the top or bottom edge.
+    const edge = 60;
+    drag.scroll = y < edge ? -12 : y > window.innerHeight - edge ? 12 : 0;
+    if (drag.scroll && !drag.scrolling) {
+      drag.scrolling = true;
+      const step = () => {
+        if (!drag || !drag.scroll) { if (drag) drag.scrolling = false; return; }
+        window.scrollBy(0, drag.scroll);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    drag.lastX = x; drag.lastY = y;
+  }
+
+  window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.active) {
+      const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > DRAG_DIST;
+      if (drag.touch && !drag.ready) { if (moved) cancelDrag(); return; } // finger is scrolling the page
+      if (moved) startDrag(e.clientX, e.clientY);
+      else return;
+    }
+    e.preventDefault();
+    moveGhost(e.clientX, e.clientY);
+  });
+
+  // Stop the page scrolling while a touch drag is in progress.
+  window.addEventListener('touchmove', e => { if (drag && drag.active) e.preventDefault(); }, { passive: false });
+  app.addEventListener('contextmenu', e => { if (e.target.closest('.cs-card')) e.preventDefault(); });
+
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+    clearTimeout(drag.timer);
+    const d = drag;
+    drag = null;
+    if (!d.active) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 50);
+    d.ghost.remove();
+    d.card.classList.remove('is-dragging');
+    document.body.classList.remove('cs-dragging');
+    if (d.target) d.target.classList.remove('is-drop-target');
+    if (e && e.type === 'pointerup' && d.target) {
+      const dest = d.target.dataset.drop;
+      if (dest === findLocation(d.id)) return;
+      const final = moveCard(d.id, dest);
+      afterMove(d.id, final, dest === 'new', false);
+    }
+  }
+  function cancelDrag() { if (drag) { clearTimeout(drag.timer); if (drag.active) endDrag(); else drag = null; } }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', e => endDrag(e));
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && drag && drag.active) { const d = drag; endDrag(); d.target = null; } });
+
+  app.addEventListener('click', e => {
+    const card = e.target.closest('.cs-card');
+    if (!card || !state || state.stage !== 'sort') return;
+    if (suppressClick) { e.preventDefault(); return; }
+    openMoveDialog(card.dataset.card);
+  });
+
+  // --- review and done -----------------------------------------------------
+  function renderReview() {
+    setTitle(t('reviewTitle'));
+    const comments = h('textarea', { class: 'cs-textarea', id: 'comments', rows: 4, value: state.comments, 'aria-describedby': 'comments-hint',
+      oninput: e => { state.comments = e.target.value; save(); } });
+    const sections = state.groups.filter(g => g.cards.length).map(g => h('div', { class: 'cs-review-group' },
+      h('h3', null, groupName(g) + ' (' + countText(g.cards.length) + ')'),
+      h('ul', null, g.cards.map(id => h('li', null, cardLabel(id))))));
+    if (state.unsorted.length) sections.push(h('div', { class: 'cs-review-group' },
+      h('h3', null, t('notSorted') + ' (' + countText(state.unsorted.length) + ')'),
+      h('ul', null, state.unsorted.map(id => h('li', null, cardLabel(id))))));
+    const back = () => { state.stage = 'sort'; save(); route(); };
+    app.replaceChildren(
+      gHeading('h1', t('reviewTitle')),
+      h('p', { class: 'cs-lead' }, t('reviewLead')),
+      h('div', { class: 'cs-two-col' }, sections),
+      study.options.allowComments ? h('div', { class: 'cs-field cs-section' },
+        h('label', { for: 'comments' }, t('comments')),
+        h('span', { class: 'cs-hint', id: 'comments-hint' }, t('commentsHint')),
+        comments) : null,
+      h('div', { class: 'cs-actions' },
+        gButton(t('submit'), submit),
+        gButton(t('back'), back, { role: 'secondary' }))
+    );
+  }
+
+  function buildResult() {
+    const now = new Date();
+    const started = new Date(state.startedAt || now);
+    return {
+      tool: 'card-sort-result', version: 1,
+      studyId: study.id,
+      studyTitle: L(study.title),
+      sortType: study.type,
+      participantId: state.participantId || 'P-' + randomId(5).toUpperCase(),
+      language: LANG,
+      startedAt: started.toISOString(),
+      completedAt: now.toISOString(),
+      durationSeconds: Math.round((now - started) / 1000),
+      groups: state.groups.filter(g => g.cards.length).map(g => ({
+        id: g.id,
+        name: g.predefined ? L(catLabel(g.id)) : g.name.trim(),
+        predefined: g.predefined,
+        cards: g.cards.map(id => ({ id, label: cardLabel(id) }))
+      })),
+      unsorted: state.unsorted.map(id => ({ id, label: cardLabel(id) })),
+      comments: state.comments.trim(),
+      study: study
+    };
+  }
+
+  function resultCsv(r) {
+    const rows = [['study_id', 'participant_id', 'language', 'completed_at', 'group_id', 'group_name', 'group_type', 'card_id', 'card_label']];
+    r.groups.forEach(g => g.cards.forEach(c => rows.push([r.studyId, r.participantId, r.language, r.completedAt, g.id, g.name, g.predefined ? 'category' : 'created', c.id, c.label])));
+    r.unsorted.forEach(c => rows.push([r.studyId, r.participantId, r.language, r.completedAt, '', '', 'unsorted', c.id, c.label]));
+    return toCsv(rows);
+  }
+
+  function submit() {
+    state.result = buildResult();
+    state.stage = 'done';
+    save();
+    route();
+  }
+
+  function renderDone() {
+    setTitle(t('doneTitle'));
+    const r = state.result;
+    const base = 'card-sort-' + (slug(r.studyTitle) || r.studyId) + '-' + slug(r.participantId);
+    const msg = (study.completion && L(study.completion)) || t('doneDefault');
+    app.replaceChildren(
+      gHeading('h1', t('doneTitle')),
+      h('p', { class: 'cs-lead' }, t('doneLead')),
+      h('div', { class: 'cs-prose' }, msg.split(/\n{2,}/).map(p => h('p', null, p))),
+      h('div', { class: 'cs-actions' },
+        gButton(t('downloadJson'), () => download(base + '.json', JSON.stringify(r, null, 2), 'application/json')),
+        gButton(t('downloadCsv'), () => download(base + '.csv', resultCsv(r), 'text/csv'), { role: 'secondary' }),
+        gButton(t('copyResults'), async () => { if (await copyText(JSON.stringify(r))) announce(t('resultsCopied')); }, { role: 'secondary' })),
+      h('div', { class: 'cs-section' },
+        gHeading('h2', t('newSession')),
+        h('gcds-text', null, t('newSessionHint')),
+        h('div', { class: 'cs-actions' }, gButton(t('newSession'), () => {
+          if (!confirm(t('newSessionConfirm'))) return;
+          local.remove(stateKey());
+          state = freshState();
+          route();
+        }, { role: 'secondary' })))
+    );
+  }
+
+  /* ======================================================================
+     ANALYSIS VIEW
+     ====================================================================== */
+  const RESULTS_KEY = 'cardsort:analysis';
+  let results = [];
+
+  function isResult(r) {
+    return r && r.tool === 'card-sort-result' && r.studyId && Array.isArray(r.groups);
+  }
+
+  async function readFiles(files, notes) {
+    for (const file of files) {
+      try {
+        let data = JSON.parse(await file.text());
+        const list = Array.isArray(data) ? data : [data];
+        let added = 0;
+        for (const r of list) {
+          if (!isResult(r)) continue;
+          const dup = results.some(x => x.studyId === r.studyId && x.participantId === r.participantId && x.completedAt === r.completedAt);
+          if (dup) { notes.push(t('skipped', { file: file.name, reason: t('duplicate') })); continue; }
+          results.push(r);
+          added++;
+        }
+        if (!added && !notes.some(n => n.startsWith(file.name))) notes.push(t('skipped', { file: file.name, reason: t('notResults') }));
+      } catch (e) {
+        notes.push(t('skipped', { file: file.name, reason: t('notResults') }));
+      }
+    }
+    session.set(RESULTS_KEY, results);
+  }
+
+  // Average-linkage hierarchical clustering; returns the leaf order so similar cards sit together.
+  function clusterOrder(sim) {
+    const n = sim.length;
+    let clusters = [];
+    for (let i = 0; i < n; i++) clusters.push([i]);
+    while (clusters.length > 1) {
+      let best = -1, bi = 0, bj = 1;
+      for (let i = 0; i < clusters.length; i++) {
+        for (let j = i + 1; j < clusters.length; j++) {
+          let sum = 0;
+          for (const a of clusters[i]) for (const b of clusters[j]) sum += sim[a][b];
+          const avg = sum / (clusters[i].length * clusters[j].length);
+          if (avg > best) { best = avg; bi = i; bj = j; }
+        }
+      }
+      const merged = clusters[bi].concat(clusters[bj]);
+      clusters = clusters.filter((_, k) => k !== bi && k !== bj);
+      clusters.splice(bi, 0, merged);
+    }
+    return clusters[0] || [];
+  }
+
+  function analyze() {
+    // Reference study: the newest one in the results, for labels in the current language.
+    const ref = results[results.length - 1].study || {};
+    const cards = [];
+    const index = {};
+    const addCard = (id, label) => {
+      if (index[id] === undefined) { index[id] = cards.length; cards.push({ id, label }); }
+    };
+    (ref.cards || []).forEach(c => addCard(c.id, L(c.label)));
+    results.forEach(r => { r.groups.forEach(g => g.cards.forEach(c => addCard(c.id, c.label))); (r.unsorted || []).forEach(c => addCard(c.id, c.label)); });
+
+    const n = cards.length, N = results.length;
+    const together = Array.from({ length: n }, () => new Array(n).fill(0));
+    const categories = (ref.categories || []).map(c => ({ id: c.id, label: L(c.label) }));
+    const catIndex = Object.fromEntries(categories.map((c, i) => [c.id, i]));
+    const place = Array.from({ length: n }, () => ({ cats: new Array(categories.length).fill(0), created: 0, unsorted: 0 }));
+    const names = {};
+
+    results.forEach(r => {
+      r.groups.forEach(g => {
+        const ids = g.cards.map(c => index[c.id]);
+        for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { together[ids[a]][ids[b]]++; together[ids[b]][ids[a]]++; }
+        if (g.predefined && catIndex[g.id] !== undefined) ids.forEach(i => place[i].cats[catIndex[g.id]]++);
+        else {
+          ids.forEach(i => place[i].created++);
+          const key = String(g.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          if (!key) return;
+          const entry = names[key] || (names[key] = { forms: {}, participants: new Set(), cards: {} });
+          entry.forms[g.name.trim()] = (entry.forms[g.name.trim()] || 0) + 1;
+          entry.participants.add(r.participantId + '|' + r.completedAt);
+          g.cards.forEach(c => { entry.cards[c.id] = (entry.cards[c.id] || 0) + 1; });
+        }
+      });
+      (r.unsorted || []).forEach(c => place[index[c.id]].unsorted++);
+    });
+
+    const sim = together.map(row => row.map(v => v / N));
+    const order = clusterOrder(sim);
+    const groupNames = Object.values(names).map(e => ({
+      name: Object.entries(e.forms).sort((a, b) => b[1] - a[1])[0][0],
+      count: e.participants.size,
+      cards: Object.entries(e.cards).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, k]) => ({ label: cards[index[id]].label, k }))
+    })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+    const studyIds = new Set(results.map(r => r.studyId));
+    const durations = results.map(r => r.durationSeconds).filter(x => isFinite(x)).sort((a, b) => a - b);
+    const median = durations.length ? (durations.length % 2 ? durations[(durations.length - 1) / 2] : (durations[durations.length / 2 - 1] + durations[durations.length / 2]) / 2) : NaN;
+    return {
+      ref, cards, n, N, sim, order, categories, place, groupNames, studyCount: studyIds.size, median,
+      avgGroups: results.reduce((s, r) => s + r.groups.length, 0) / N,
+      avgUnsorted: results.reduce((s, r) => s + (r.unsorted || []).length, 0) / N,
+      type: ref.type || results[0].sortType
+    };
+  }
+
+  const pct = v => Math.round(v * 100);
+  function heatCell(v, extra) {
+    const p = pct(v);
+    const style = 'background: rgba(38,55,74,' + v.toFixed(3) + ');' + (v > 0.5 ? 'color:#fff;' : '');
+    return h('td', Object.assign({ style }, extra || {}), p ? p + '' : '');
+  }
+
+  function renderAnalyzeView(notes) {
+    setTitle(t('analyzeTitle'));
+    const fileInput = h('input', { type: 'file', id: 'results-files', multiple: true, accept: '.json,application/json',
+      onchange: async e => { const msgs = []; await readFiles(e.target.files, msgs); renderAnalyzeView(msgs); } });
+    const zone = h('div', { class: 'cs-dropzone' },
+      h('div', { class: 'cs-field', style: 'margin:0' },
+        h('label', { for: 'results-files' }, t('chooseFiles')),
+        fileInput),
+      h('p', { class: 'cs-muted', style: 'margin:0.5rem 0 0' }, t('orDrop')));
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('is-drop-target'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('is-drop-target'));
+    zone.addEventListener('drop', async e => {
+      e.preventDefault();
+      zone.classList.remove('is-drop-target');
+      const msgs = [];
+      await readFiles(e.dataTransfer.files, msgs);
+      renderAnalyzeView(msgs);
+    });
+
+    const parts = [
+      gHeading('h1', t('analyzeTitle')),
+      h('p', { class: 'cs-lead' }, t('analyzeLead')),
+      h('p', null, h('a', { href: pageUrl(LANG === 'fr' ? { view: 'setup', lang: 'fr' } : { view: 'setup' }) }, t('goSetup'))),
+      zone
+    ];
+    if (notes && notes.length) parts.push(gNotice('warning', t('skippedTitle'), notes));
+
+    if (results.length) {
+      const a = analyze();
+      if (a.studyCount > 1) parts.push(gNotice('warning', t('mixedTitle'), [t('mixedStudies', { n: a.studyCount })]));
+      parts.push(
+        gHeading('h2', L(a.ref.title) || results[0].studyTitle || t('appName')),
+        h('p', { class: 'cs-muted' }, (a.type === 'open' ? t('typeOpen') : a.type === 'closed' ? t('typeClosed') : t('typeHybrid')) + ' · ' + t('studyId', { id: results[0].studyId })),
+        h('ul', { class: 'cs-stats' },
+          h('li', null, h('strong', null, a.N), t('sumParticipants')),
+          h('li', null, h('strong', null, a.n), t('sumCards')),
+          h('li', null, h('strong', null, fmtDuration(a.median)), t('sumTime')),
+          h('li', null, h('strong', null, a.avgGroups.toFixed(1)), t('sumGroups')),
+          a.avgUnsorted ? h('li', null, h('strong', null, a.avgUnsorted.toFixed(1)), t('sumUnsorted')) : null),
+        h('div', { class: 'cs-actions' },
+          gButton(t('rawDownload'), () => downloadRaw(), { role: 'secondary' }),
+          gButton(t('clearResults'), () => { results = []; session.remove(RESULTS_KEY); renderAnalyzeView(); }, { role: 'secondary' })),
+        renderSimilarity(a),
+        a.categories.length ? renderCategories(a) : null,
+        a.type !== 'closed' ? renderGroupNames(a) : null,
+        renderParticipants()
+      );
+    }
+    app.replaceChildren(...parts);
+  }
+
+  function renderSimilarity(a) {
+    const o = a.order;
+    const table = h('table', { class: 'cs-table cs-heat' },
+      h('caption', { class: 'sr-only' }, t('simTitle')),
+      h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('card')), o.map((i, k) => h('th', { scope: 'col', title: a.cards[i].label }, k + 1)))),
+      h('tbody', null, o.map((i, k) => h('tr', null,
+        h('th', { scope: 'row', title: a.cards[i].label }, (k + 1) + '. ' + a.cards[i].label),
+        o.map(j => (i === j ? h('td', { class: 'cs-diag' }) : heatCell(a.sim[i][j], { title: a.cards[i].label + ' + ' + a.cards[j].label + ': ' + pct(a.sim[i][j]) + '%' })))))));
+    return h('div', { class: 'cs-section' },
+      gHeading('h2', t('simTitle')),
+      h('gcds-text', null, t('simText')),
+      h('div', { class: 'cs-legend-scale', 'aria-hidden': 'true' }, '0%', h('span', { class: 'bar' }), '100%'),
+      h('div', { class: 'cs-table-wrap' }, table),
+      gButton(t('simDownload'), () => {
+        const rows = [[''].concat(o.map(i => a.cards[i].label))];
+        o.forEach(i => rows.push([a.cards[i].label].concat(o.map(j => (i === j ? '' : pct(a.sim[i][j]))))));
+        download('card-sort-similarity-' + results[0].studyId + '.csv', toCsv(rows), 'text/csv');
+      }, { role: 'secondary' }));
+  }
+
+  function renderCategories(a) {
+    const showCreated = a.type === 'hybrid';
+    const showUnsorted = a.place.some(p => p.unsorted);
+    const rows = a.cards.map((c, i) => {
+      const p = a.place[i];
+      const vals = p.cats.map(v => v / a.N);
+      let top = -1, max = 0;
+      vals.forEach((v, k) => { if (v > max) { max = v; top = k; } });
+      return { c, vals, created: p.created / a.N, unsorted: p.unsorted / a.N, top, max };
+    }).sort((x, y) => x.top - y.top || y.max - x.max);
+    const table = h('table', { class: 'cs-table cs-heat' },
+      h('caption', { class: 'sr-only' }, t('catTitle')),
+      h('thead', null, h('tr', null,
+        h('th', { scope: 'col' }, t('card')),
+        a.categories.map(k => h('th', { scope: 'col' }, k.label)),
+        showCreated ? h('th', { scope: 'col' }, t('createdGroups')) : null,
+        showUnsorted ? h('th', { scope: 'col' }, t('notSorted')) : null,
+        h('th', { scope: 'col' }, t('topCategory')),
+        h('th', { scope: 'col' }, t('agreement')))),
+      h('tbody', null, rows.map(r => h('tr', null,
+        h('th', { scope: 'row', title: r.c.label }, r.c.label),
+        r.vals.map(heatCell),
+        showCreated ? heatCell(r.created) : null,
+        showUnsorted ? heatCell(r.unsorted) : null,
+        h('td', { style: 'text-align:start' }, r.top >= 0 ? a.categories[r.top].label : '–'),
+        h('td', { class: 'cs-num' }, pct(r.max) + '%')))));
+    return h('div', { class: 'cs-section' },
+      gHeading('h2', t('catTitle')),
+      h('gcds-text', null, t('catText')),
+      h('div', { class: 'cs-table-wrap' }, table));
+  }
+
+  function renderGroupNames(a) {
+    return h('div', { class: 'cs-section' },
+      gHeading('h2', t('groupsTitle')),
+      h('gcds-text', null, t('groupsText')),
+      a.groupNames.length ? h('div', { class: 'cs-table-wrap' }, h('table', { class: 'cs-table' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('groupNameCol')), h('th', { scope: 'col' }, t('usedBy')), h('th', { scope: 'col' }, t('commonCards')))),
+        h('tbody', null, a.groupNames.map(g => h('tr', null,
+          h('th', { scope: 'row' }, g.name),
+          h('td', { class: 'cs-num' }, g.count),
+          h('td', null, g.cards.map(c => c.label + ' (' + c.k + ')').join(', '))))))) : h('p', null, t('none')));
+  }
+
+  function renderParticipants() {
+    return h('div', { class: 'cs-section' },
+      gHeading('h2', t('partTitle')),
+      h('div', { class: 'cs-table-wrap' }, h('table', { class: 'cs-table' },
+        h('thead', null, h('tr', null, ['partId', 'partDate', 'partTime', 'partLang', 'partGroups', 'partUnsorted', 'partComments'].map(k => h('th', { scope: 'col' }, t(k))))),
+        h('tbody', null, results.map(r => h('tr', null,
+          h('th', { scope: 'row' }, r.participantId),
+          h('td', null, fmtDate(r.completedAt)),
+          h('td', null, fmtDuration(r.durationSeconds)),
+          h('td', null, (r.language || '').toUpperCase()),
+          h('td', { class: 'cs-num' }, r.groups.length),
+          h('td', { class: 'cs-num' }, (r.unsorted || []).length),
+          h('td', { style: 'white-space:pre-line;min-width:16rem' }, r.comments || '')))))));
+  }
+
+  function downloadRaw() {
+    const rows = [['study_id', 'participant_id', 'language', 'completed_at', 'duration_seconds', 'group_id', 'group_name', 'group_type', 'card_id', 'card_label']];
+    results.forEach(r => {
+      r.groups.forEach(g => g.cards.forEach(c => rows.push([r.studyId, r.participantId, r.language, r.completedAt, r.durationSeconds, g.id, g.name, g.predefined ? 'category' : 'created', c.id, c.label])));
+      (r.unsorted || []).forEach(c => rows.push([r.studyId, r.participantId, r.language, r.completedAt, r.durationSeconds, '', '', 'unsorted', c.id, c.label]));
+    });
+    download('card-sort-results-' + results[0].studyId + '.csv', toCsv(rows), 'text/csv');
+  }
+
+  function renderAnalyze() {
+    results = (session.get(RESULTS_KEY) || []).filter(isResult);
+    renderAnalyzeView();
+  }
+
+  /* ======================================================================
+     Start
+     ====================================================================== */
+  setLangToggle();
+  const view = params.get('view');
+  if (view === 'analyze') renderAnalyze();
+  else if (view === 'setup' || (!hashStudyParam() && !params.get('study'))) renderSetup();
+  else renderParticipant();
+})();
+</script>
+</body>
+</html>

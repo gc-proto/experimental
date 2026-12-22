@@ -1,0 +1,41 @@
+{
+  "tool": "card-sort",
+  "version": 1,
+  "id": "example1",
+  "type": "hybrid",
+  "title": {
+    "en": "Where would you look for these services?",
+    "fr": "Où chercheriez-vous ces services?"
+  },
+  "cards": [
+    { "id": "c1", "label": { "en": "Renew a passport", "fr": "Renouveler un passeport" }, "desc": { "en": "For adults 16 and over", "fr": "Pour les adultes de 16 ans et plus" } },
+    { "id": "c2", "label": { "en": "Apply for Employment Insurance", "fr": "Demander l’assurance-emploi" } },
+    { "id": "c3", "label": { "en": "File your income tax return", "fr": "Produire votre déclaration de revenus" } },
+    { "id": "c4", "label": { "en": "Check travel advisories", "fr": "Consulter les conseils aux voyageurs" } },
+    { "id": "c5", "label": { "en": "Apply for Old Age Security", "fr": "Demander la Sécurité de la vieillesse" } },
+    { "id": "c6", "label": { "en": "Get a Social Insurance Number", "fr": "Obtenir un numéro d’assurance sociale" } },
+    { "id": "c7", "label": { "en": "Canada child benefit", "fr": "Allocation canadienne pour enfants" } },
+    { "id": "c8", "label": { "en": "Register a business", "fr": "Enregistrer une entreprise" } },
+    { "id": "c9", "label": { "en": "Find a job", "fr": "Trouver un emploi" } },
+    { "id": "c10", "label": { "en": "Apply for a work permit", "fr": "Demander un permis de travail" } },
+    { "id": "c11", "label": { "en": "Bring a pet into Canada", "fr": "Amener un animal de compagnie au Canada" } },
+    { "id": "c12", "label": { "en": "Change your address with the CRA", "fr": "Changer votre adresse auprès de l’ARC" } }
+  ],
+  "categories": [
+    { "id": "k1", "label": { "en": "Benefits", "fr": "Prestations" } },
+    { "id": "k2", "label": { "en": "Taxes", "fr": "Impôts" } },
+    { "id": "k3", "label": { "en": "Travel and tourism", "fr": "Voyage et tourisme" } },
+    { "id": "k4", "label": { "en": "Jobs", "fr": "Emplois" } },
+    { "id": "k5", "label": { "en": "Immigration and citizenship", "fr": "Immigration et citoyenneté" } }
+  ],
+  "options": {
+    "randomize": true,
+    "allowUnsorted": false,
+    "askParticipantId": true,
+    "allowComments": true
+  },
+  "completion": {
+    "en": "This is an example study. Download your results and load them on the analysis page to try it out.",
+    "fr": "Ceci est une étude d’exemple. Téléchargez vos résultats et chargez-les dans la page d’analyse pour l’essayer."
+  }
+}
