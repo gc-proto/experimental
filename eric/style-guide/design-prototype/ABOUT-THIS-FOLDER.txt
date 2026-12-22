@@ -1,0 +1,31 @@
+design.canada.ca feature prototype: static, drop-in version
+===========================================================
+
+This folder is a ready-built copy of the prototype: plain HTML, CSS and JavaScript.
+There's no build step and no Jekyll needed. All links are relative, so the folder
+works wherever you put it.
+
+ADD IT TO AN EXISTING REPOSITORY
+1. Copy this whole folder (design-prototype) into your repository, for example
+   at the top level or inside docs/. You can rename the folder.
+2. Commit and push.
+3. If the repository already publishes a GitHub Pages site, the prototype is at
+   that site's address plus the folder name, for example:
+   https://<username>.github.io/<repository>/design-prototype/
+   If it doesn't, turn on Settings > Pages > Deploy from a branch, and pick the
+   branch and folder (root or /docs) that contains this folder.
+
+OPEN IT ON YOUR COMPUTER
+Double-click index.html. Everything works, except "Copy link" and "Copy code" may
+ask you to copy the text yourself, because browsers limit the clipboard for local
+files.
+
+DON'T
+- Don't add it to the official canada-ca/design-system repository or open a pull
+  request with it. It's a prototype for discussion.
+- Don't edit these HTML files to change content. Change the Jekyll source
+  (_data/sg-rules.yml and so on) and rebuild with _scripts/build_static.py.
+
+Every page shows a "Prototype: not official guidance" banner and tells search
+engines not to list it (noindex, nofollow). Pages load the Canada.ca theme (GCWeb)
+from the official WET CDN, so you need to be online.
