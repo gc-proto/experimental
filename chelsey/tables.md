@@ -51,9 +51,9 @@ data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section"
 <ul class="list-unstyled">
 <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__jobs"> Theme 1</label></li>
 <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 2</label></li>
-  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 3</label></li>
-  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 4/label></li>
-    <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 5</label></li>
+  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__three"> Theme 3</label></li>
+  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__four"> Theme 4</label></li>
+    <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__five"> Theme 5</label></li>
 </ul>
 </fieldset>
 </details>
