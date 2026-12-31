@@ -3,267 +3,137 @@ css:
 - https://design.canada.ca/css/split-h1.css
 - https://design.canada.ca/css/custom.css
 - https://use.fontawesome.com/releases/v5.15.4/css/all.css
-layout: 
+layout: without-h1
 pageclass: cnt-wdth-lmtd
 lang: en
-title: Filterable search
+title: Government of Canada signature
 share: True
 breadcrumbs:
 - title: Canada.ca design system
   link: https://design.canada.ca/common-design-patterns
-description: A generic template for searching and filtering a list of results.
-en: Filterable search
+description: The GoC signature in the new content pattern
+en: GoC signature 
 dateModified: 2022-12-06
----
+--- 
+ <main property="mainContentOfPage" resource="#wb-main" typeof="WebPageElement">
+ <section class="wb-filter wb-tagfilter wb-paginate"
+data-wb-filter='{ "selector": "li[data-wb-tags]", "section": ".funding-list", "uiTemplate": "#funding-search" }'
+data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section": ".funding-list", "uiTarget": "#funding-pages" }'>
+<h2>Funding opportunities</h2>
 
-<main property="mainContentOfPage" resource="#wb-main" typeof="WebPageElement">
+<div id="funding-search">
+<div class="form-group">
+<label for="funding-search-input">Search</label>
+<input type="search" id="funding-search-input" class="form-control full-width">
+</div>
+<p class="h4 wb-fltr-info"><span data-nbitem></span> results out of <span data-total></span></p>
+</div>
 
-<h1 property="name" id="wb-cont">Filterable search</h1>
+<div class="row">
+<!-- Filters: keep these before the results -->
+<div class="col-md-3 funding-filters">
+<h3 class="mrgn-tp-md">Filters</h3>
+<details>
+<summary>Status</summary>
+<fieldset>
+<legend class="wb-inv">Status</legend>
+<ul class="list-unstyled">
+<li class="checkbox"><label><input type="checkbox" name="status" class="wb-tagfilter-ctrl" value="status__open"> Accepting applications</label></li>
+<li class="checkbox"><label><input type="checkbox" name="status" class="wb-tagfilter-ctrl" value="status__closed"> Not accepting applications</label></li>
+</ul>
+</fieldset>
+</details>
+<details>
+<summary>Theme</summary>
+<fieldset>
+<legend class="wb-inv">Theme</legend>
+<ul class="list-unstyled">
+<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__jobs"> Jobs, training and education</label></li>
+<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Community building</label></li>
+</ul>
+</fieldset>
+</details>
+</div>
 
-<p>Use this template to allow people to search and filter a list of results.</p>
-
-<section class="wb-filter wb-tagfilter wb-paginate"
-  data-wb-filter='{
-    "selector": "li[data-wb-tags]",
-    "section": ".search-results-list",
-    "uiTemplate": "#search-controls"
-  }'
-  data-wb-paginate='{
-    "itemsPerPage": 3,
-    "selector": "li[data-wb-tags]",
-    "section": ".search-results-list",
-    "uiTarget": "#search-pagination"
-  }'>
-
-  <!-- Search field and result count -->
-  <div id="search-controls">
-
-    <div class="form-group">
-      <label for="search-input">Search</label>
-      <input
-        type="search"
-        id="search-input"
-        class="form-control full-width">
-    </div>
-
-    <p class="h4 wb-fltr-info">
-      <span data-nbitem></span> results out of
-      <span data-total></span>
-    </p>
-
-  </div>
-
-  <div class="row">
-
-    <!-- Filters -->
-    <div class="col-md-3 search-filters">
-
-      <h2 class="mrgn-tp-md">Filters</h2>
-
-      <!-- Example filter group 1 -->
-      <details>
-        <summary>Category</summary>
-
-        <fieldset>
-          <legend class="wb-inv">Category</legend>
-
-          <ul class="list-unstyled">
-
-            <li class="checkbox">
-              <label>
-                <input
-                  type="checkbox"
-                  name="category"
-                  class="wb-tagfilter-ctrl"
-                  value="category__one">
-                Category 1
-              </label>
-            </li>
-
-            <li class="checkbox">
-              <label>
-                <input
-                  type="checkbox"
-                  name="category"
-                  class="wb-tagfilter-ctrl"
-                  value="category__two">
-                Category 2
-              </label>
-            </li>
-
-          </ul>
-        </fieldset>
-      </details>
-
-      <!-- Example filter group 2 -->
-      <details>
-        <summary>Type</summary>
-
-        <fieldset>
-          <legend class="wb-inv">Type</legend>
-
-          <ul class="list-unstyled">
-
-            <li class="checkbox">
-              <label>
-                <input
-                  type="checkbox"
-                  name="type"
-                  class="wb-tagfilter-ctrl"
-                  value="type__one">
-                Type 1
-              </label>
-            </li>
-
-            <li class="checkbox">
-              <label>
-                <input
-                  type="checkbox"
-                  name="type"
-                  class="wb-tagfilter-ctrl"
-                  value="type__two">
-                Type 2
-              </label>
-            </li>
-
-          </ul>
-        </fieldset>
-      </details>
-
-    </div>
-
-    <!-- Search results -->
-    <div class="col-md-9">
-
-      <h2 class="mrgn-tp-md">Results</h2>
-
-      <ul class="list-unstyled search-results-list wb-tagfilter-items">
-
-        <!-- Result 1 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__one type__one">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 1</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Provide enough information to help people
-              decide whether the result is relevant.
-            </p>
-
-          </div>
-        </li>
-
-        <!-- Result 2 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__two type__one">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 2</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Provide a clear summary of what people
-              can expect to find.
-            </p>
-
-          </div>
-        </li>
-
-        <!-- Result 3 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__one type__two">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 3</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Include relevant information to help
-              people understand the content.
-            </p>
-
-          </div>
-        </li>
-
-        <!-- Result 4 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__two type__two">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 4</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Keep descriptions concise and informative.
-            </p>
-
-          </div>
-        </li>
-
-        <!-- Result 5 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__one type__one">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 5</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Explain the purpose or subject of the content.
-            </p>
-
-          </div>
-        </li>
-
-        <!-- Result 6 -->
-        <li class="panel panel-default"
-            data-wb-tags="category__two type__two">
-
-          <div class="panel-body">
-
-            <h3 class="mrgn-tp-0">
-              <a href="#">Result title 6</a>
-            </h3>
-
-            <p>
-              Short description of the result.
-              Help people identify whether this result
-              meets their needs.
-            </p>
-
-          </div>
-        </li>
-
-      </ul>
-
-      <!-- No results message -->
-      <div class="wb-tagfilter-noresult">
-        <p>No results match your search or filters.</p>
-      </div>
-
-      <!-- Pagination -->
-      <div id="search-pagination"></div>
-
-    </div>
-  </div>
-
+<!-- Results -->
+<div class="col-md-9">
+<h3 class="mrgn-tp-md">Results</h3>
+<ul class="list-unstyled funding-list wb-tagfilter-items">
+<li class="panel panel-default" data-wb-tags="status__open theme__jobs">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name A</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 1</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>Up to $50,000</strong></p>
+<div class="row">
+<p class="col-sm-6 text-success"><span class="fas fa-check-circle mrgn-rght-sm" aria-hidden="true"></span>Accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-briefcase mrgn-rght-sm" aria-hidden="true"></span>Jobs, training and education</p>
+</div>
+</div>
+</li>
+<li class="panel panel-default" data-wb-tags="status__open theme__community">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name B</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 2</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>Up to $100,000</strong></p>
+<div class="row">
+<p class="col-sm-6 text-success"><span class="fas fa-check-circle mrgn-rght-sm" aria-hidden="true"></span>Accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-users mrgn-rght-sm" aria-hidden="true"></span>Community building</p>
+</div>
+</div>
+</li>
+<li class="panel panel-default" data-wb-tags="status__closed theme__jobs">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name C</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 3</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>$5,000 per person</strong></p>
+<div class="row">
+<p class="col-sm-6 text-danger"><span class="fas fa-times-circle mrgn-rght-sm" aria-hidden="true"></span>Not accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-briefcase mrgn-rght-sm" aria-hidden="true"></span>Jobs, training and education</p>
+</div>
+</div>
+</li>
+<li class="panel panel-default" data-wb-tags="status__open theme__jobs">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name D</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 4</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>Up to $1,000,000</strong></p>
+<div class="row">
+<p class="col-sm-6 text-success"><span class="fas fa-check-circle mrgn-rght-sm" aria-hidden="true"></span>Accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-briefcase mrgn-rght-sm" aria-hidden="true"></span>Jobs, training and education</p>
+</div>
+</div>
+</li>
+<li class="panel panel-default" data-wb-tags="status__closed theme__community">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name E</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 5</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>Up to $25,000</strong></p>
+<div class="row">
+<p class="col-sm-6 text-danger"><span class="fas fa-times-circle mrgn-rght-sm" aria-hidden="true"></span>Not accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-users mrgn-rght-sm" aria-hidden="true"></span>Community building</p>
+</div>
+</div>
+</li>
+<li class="panel panel-default" data-wb-tags="status__open theme__community">
+<div class="panel-body">
+<p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name F</strong></p>
+<h4 class="mrgn-tp-0"><a href="#">Funding opportunity title 6</a></h4>
+<p>Short description of the opportunity.</p>
+<p class="bg-info funding-amount"><strong>Amount based on application</strong></p>
+<div class="row">
+<p class="col-sm-6 text-success"><span class="fas fa-check-circle mrgn-rght-sm" aria-hidden="true"></span>Accepting applications</p>
+<p class="col-sm-6"><span class="fas fa-users mrgn-rght-sm" aria-hidden="true"></span>Community building</p>
+</div>
+</div>
+</li>
+</ul>
+<div class="wb-tagfilter-noresult"><p>No items match these filters.</p></div>
+<div id="funding-pages"></div>
+</div>
+</div>
 </section>
-
-</main>
