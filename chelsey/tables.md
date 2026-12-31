@@ -11,7 +11,7 @@ share: True
 breadcrumbs:
 - title: Canada.ca design system
   link: https://design.canada.ca/common-design-patterns
-description: The GoC signature in the new content pattern
+description: This is a template for a filterable table.
 en: GoC signature 
 dateModified: 2022-12-06
 --- 
@@ -19,7 +19,8 @@ dateModified: 2022-12-06
  <section class="wb-filter wb-tagfilter wb-paginate"
 data-wb-filter='{ "selector": "li[data-wb-tags]", "section": ".list", "uiTemplate": "#funding-search" }'
 data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section": ".list", "uiTarget": "#pages" }'>
-<h2>Template for filterable table</h2>
+<p>Put a short page description here.</p>
+   <h2>Description of the content of the table</h2>
 
 <div id="funding-search">
 <div class="form-group">
@@ -48,8 +49,11 @@ data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section"
 <fieldset>
 <legend class="wb-inv">Theme</legend>
 <ul class="list-unstyled">
-<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__jobs"> Jobs, training and education</label></li>
-<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Community building</label></li>
+<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__jobs"> Theme 1</label></li>
+<li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 2</label></li>
+  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 3</label></li>
+  <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 4/label></li>
+    <li class="checkbox"><label><input type="checkbox" name="theme" class="wb-tagfilter-ctrl" value="theme__community"> Theme 5</label></li>
 </ul>
 </fieldset>
 </details>
