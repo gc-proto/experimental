@@ -3,10 +3,10 @@ css:
 - https://design.canada.ca/css/split-h1.css
 - https://design.canada.ca/css/custom.css
 - https://use.fontawesome.com/releases/v5.15.4/css/all.css
-layout: without-h1
+layout: default
 pageclass: cnt-wdth-lmtd
 lang: en
-title: Government of Canada signature
+title: Template for filterable table with facets
 share: True
 breadcrumbs:
 - title: Canada.ca design system
@@ -17,9 +17,9 @@ dateModified: 2022-12-06
 --- 
  <main property="mainContentOfPage" resource="#wb-main" typeof="WebPageElement">
  <section class="wb-filter wb-tagfilter wb-paginate"
-data-wb-filter='{ "selector": "li[data-wb-tags]", "section": ".funding-list", "uiTemplate": "#funding-search" }'
-data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section": ".funding-list", "uiTarget": "#funding-pages" }'>
-<h2>Funding opportunities</h2>
+data-wb-filter='{ "selector": "li[data-wb-tags]", "section": ".list", "uiTemplate": "#funding-search" }'
+data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section": ".list", "uiTarget": "#pages" }'>
+<h2>Template for filterable table</h2>
 
 <div id="funding-search">
 <div class="form-group">
@@ -58,7 +58,7 @@ data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section"
 <!-- Results -->
 <div class="col-md-9">
 <h3 class="mrgn-tp-md">Results</h3>
-<ul class="list-unstyled funding-list wb-tagfilter-items">
+<ul class="list-unstyled list wb-tagfilter-items">
 <li class="panel panel-default" data-wb-tags="status__open theme__jobs">
 <div class="panel-body">
 <p class="small text-muted text-uppercase mrgn-bttm-sm"><strong>Program name A</strong></p>
@@ -133,7 +133,7 @@ data-wb-paginate='{ "itemsPerPage": 3, "selector": "li[data-wb-tags]", "section"
 </li>
 </ul>
 <div class="wb-tagfilter-noresult"><p>No items match these filters.</p></div>
-<div id="funding-pages"></div>
+<div id="pages"></div>
 </div>
 </div>
 </section>
